@@ -239,8 +239,8 @@ class Handler(SimpleHTTPRequestHandler):
                 values = parse_qs(parsed.query)
                 query = " ".join(values.get("q", values.get("query", [""]))[0].split())
                 term = " ".join(values.get("term", [""])[0].split())
-                focus = list(dict.fromkeys(values.get("focus", [])))[:7]
-                if not query or len(query) > 300 or len(term) > 300 or any(len(item) > 100 for item in focus):
+                focus = list(dict.fromkeys(values.get("focus", [])))[:12]
+                if not query or len(query) > 300 or len(term) > 300 or any(len(item) > 200 for item in focus):
                     return self._send_json(400, {"ok": False, "error": "Query must contain 1–300 characters"})
                 live_first = values.get("live") == ["1"]
                 response = None if live_first else _snapshot_response(query)

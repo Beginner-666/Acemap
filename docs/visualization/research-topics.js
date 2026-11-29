@@ -123,7 +123,10 @@ function selectedProfile(roleIndexes, topics) {
   for (const index of roleIndexes) {
     const role = researchRoles[index];
     if (!role) continue;
-    for (const term of role[1]) interests.set(term, {input: role[0][0], term, weight: 0.5, role: true, preference: false});
+    for (const value of role[1]) {
+      const term = resolveProfileTerm(value);
+      interests.set(term, {input: role[0][0], term, weight: 0.5, role: true, preference: false});
+    }
   }
   for (const term of topics) {
     if (topicAliases.has(term)) interests.set(term, {...interests.get(term), input: term, term, weight: 1, preference: true});
@@ -136,7 +139,7 @@ function matchedInterests(fields, interests) {
   return interests.flatMap(interest => {
     const aliases = [...(topicAliases.get(interest.term) || [interest.term]),
       ...(researchSignals[interest.term] || [])];
-    let evidence = null;
+    let evidence = taxonomyEvidence(fields, interest);
     text.forEach((field, index) => {
       const alias = aliases.find(term => termOccurs(field, term));
       if (!alias) return;
@@ -151,6 +154,7 @@ function matchedInterests(fields, interests) {
 }
 
 function alignResearchQuery(query) {
+  if (typeof topicSearchTranslations !== 'undefined' && topicSearchTranslations[query.trim()]) return topicSearchTranslations[query.trim()];
   const normalized = normalizeTerms(query);
   const exact = topicByAlias.get(normalized);
   if (exact) return exact;

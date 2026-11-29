@@ -63,6 +63,9 @@ ScholarLink 是一个面向学术检索的可复现原型。系统以 Acemap 论
 
 仅选择职业或兴趣时使用对应分量。画像分为排序的首要依据，同分时参考当前排序器。全部候选均未命中画像时，保留当前排序器的顺序。页面画像在当前会话内生效。实现位于 `docs/visualization/research-topics.js`、`docs/visualization/taxonomy.js` 和 `docs/visualization/index.html`。
 
+页面还提供可选的“LLM 精排 Top 16”按钮。它不改变规则画像重排，只把通过研究问题相关性筛选、完成规则排序后的前 16 篇候选交给后端 `/api/rerank`，由 DeepSeek 按“query 贴合度 → 发布时间较新 → 用户画像相关性”的固定优先级重新排列。请求在后台执行，页面先显示规则顺序；失败、超时或未配置密钥时保留规则顺序。页面初始仍显示 8 篇，展开到 16 篇；精排后原本第 9–16 名的论文可能进入当前显示的 8 篇，这是预期行为。未应用画像时也可以精排，此时提示词忽略画像优先级。
+
+
 命令行的 `src/profile.py` 从用户主动提供的历史记录中构建作者、机构、主题和关键词画像，并使用时间衰减调整兴趣权重。`profile` 和 `personalize` 命令需要 `--consent` 才启用画像；`personalize` 默认融合比例为 80% 基础分和 20% 历史画像分。
 
 ## 3. 后续拓展方向
@@ -172,6 +175,7 @@ GET  /api/search?q=formal+verification&live=1
 GET  /api/search?q=large+language+models&live=1&focus=security
 GET  /api/works/{openalex_id}
 GET  /api/graph/{concept}
+POST /api/rerank
 POST /api/rag
 ```
 
@@ -216,7 +220,7 @@ python -m scripts.update_taxonomy
 | RRF | 融合主查询与图谱扩展的候选排名，原查询权重为 1.0，扩展权重为 0.5，平滑参数为 60 |
 | Graph Rerank | 原查询排名 45%、图谱证据 25%、BM25 文本相关性 20%、时间分 10%；时间分在查询要求时间约束时或配置启用时计算 |
 
-在线接口一次召回候选后计算三个排序结果。页面画像重排适用于三个排序器。固定评估报告来自已有快照，反映通用排序器的比较结果。
+在线接口一次召回候选后计算三个排序结果。页面画像重排适用于三个排序器；可选的 LLM 精排只调整规则排序前 16 名的显示顺序，不改变基础排序器，也不参与固定评估报告。固定评估报告来自已有快照，反映通用排序器的比较结果。
 
 ## 9. 配置可选 API
 
@@ -230,7 +234,7 @@ python -m src check-api --config config/api.local.json
 
 启用 DeepSeek 时，将 `providers.deepseek.enabled` 设为 `true`，确认 `base_url`、`model` 和 `api_key_env`，并在设置密钥的同一个终端启动或重启服务。示例配置默认关闭 DeepSeek。
 
-`config/api.local.json`、`.env` 和密钥均已加入忽略规则，不要提交到仓库。DeepSeek 的 `base_url` 应指向兼容 `/chat/completions` 的服务地址。API 配置检查不会发起网络请求，也不会打印密钥；页面选择 DeepSeek 模式后，服务不可用会自动回退到带引用的抽取式回答。
+`config/api.local.json`、`.env` 和密钥均已加入忽略规则，不要提交到仓库。DeepSeek 的 `base_url` 应指向兼容 `/chat/completions` 的服务地址。API 配置检查不会发起网络请求，也不会打印密钥；页面选择 DeepSeek 模式后，服务不可用会自动回退到带引用的抽取式回答。“LLM 精排 Top 16”按钮复用同一份 DeepSeek 配置，未启用或缺少密钥时按钮不可用，规则排序保持正常。
 
 ## 10. 结果文件
 

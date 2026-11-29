@@ -140,6 +140,7 @@ http://localhost:8000/docs/visualization/
 GET  /api/search?q=robotics&ranker=graph_rerank
 GET  /api/works/{id}
 GET  /api/graph/{id}
+POST /api/rerank
 POST /api/rag
 POST /api/personalize
 ```

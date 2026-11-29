@@ -140,7 +140,10 @@ class DeepSeekClient:
         if not self.api_key:
             raise ApiConfigurationError(f"missing environment variable: {key_name}")
 
-    def complete(self, messages: list[dict[str, str]], *, model: str | None = None) -> dict:
+    def complete(self, messages: list[dict[str, str]], *, model: str | None = None,
+                 timeout: float | None = None, retries: int | None = None,
+                 max_tokens: int | None = None,
+                 response_format: dict | None = None) -> dict:
         path = self.provider.get("chat_path", "/chat/completions")
         url = self.provider["base_url"].rstrip("/") + "/" + path.lstrip("/")
         payload: dict[str, Any] = {
@@ -149,13 +152,19 @@ class DeepSeekClient:
             "temperature": float(self.provider.get("temperature", 0)),
             "stream": False,
         }
+        if max_tokens is not None:
+            payload["max_tokens"] = int(max_tokens)
+        if response_format is not None:
+            payload["response_format"] = response_format
+        effective_timeout = self.provider.get("timeout_seconds", 30) if timeout is None else timeout
+        effective_retries = self.provider.get("retries", 1) if retries is None else retries
         return request_json(
             url,
             method="POST",
             payload=payload,
             headers={"Authorization": "Bearer " + self.api_key},
-            timeout=float(self.provider.get("timeout_seconds", 30)),
-            retries=int(self.provider.get("retries", 1)),
+            timeout=float(effective_timeout),
+            retries=int(effective_retries),
         )
 
 

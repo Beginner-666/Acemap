@@ -22,6 +22,7 @@ GET  /api/status
 GET  /api/search?q=robotics&ranker=graph_rerank
 GET  /api/works/{openalex_id}
 GET  /api/graph/{concept}
+POST /api/rerank
 POST /api/rag
 ```
 
@@ -42,6 +43,8 @@ python -m src serve --host 127.0.0.1 --port 8000
 ```
 
 配置检查不会发起网络请求。回答模式选择 `DeepSeek API` 后，页面会把当前查询、论文和图谱证据发送给 `/api/rag`；服务不可用时自动回退到带引用的 extractive 摘要。
+
+页面上的“LLM 精排 Top 16”按钮调用 `POST /api/rerank`。请求只包含当前查询、画像词和规则排序前 16 篇论文的标题、摘要与主题；后端按“query 贴合度 → 发布时间较新 → 画像相关性”的优先级要求模型返回候选 id 的完整排列，并校验缺失、重复和越界 id。精排只改变页面显示顺序，不写入 `results/`，也不影响固定评估；请求失败或未配置 DeepSeek 时保留规则排序。
 
 ## 从原始 ConceptNet 重建数据
 

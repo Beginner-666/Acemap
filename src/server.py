@@ -24,6 +24,8 @@ from .api_clients import (ApiConfigurationError, DeepSeekClient,
 from .acemap_client import AcemapClient
 from .conceptnet_provider import ConceptNet, SNAPSHOT_SCOPE
 from .jsonio import digest, read_json
+from .llm_rerank import (RERANK_SCHEMA_VERSION, normalize_candidates,
+                         normalize_profile, rerank_candidates)
 from .records import identity
 from .query_understanding import parse_intent, select_expansions
 from .rag import build_context, build_document, generate
@@ -207,17 +209,45 @@ def _rag_response(body: dict) -> dict:
     return document
 
 
+def _rerank_response(body: dict) -> dict:
+    """Rerank a bounded candidate window with the configured DeepSeek model."""
+    if not isinstance(body, dict):
+        raise ValueError("rerank request must be a JSON object")
+    query = " ".join(str(body.get("query", "")).split())
+    if not query or len(query) > 300:
+        raise ValueError("query must contain 1-300 characters")
+    profile = normalize_profile(body.get("profile") or [])
+    candidates = normalize_candidates(body.get("candidates"))
+
+    config = _api_config()
+    status = provider_status(config).get("deepseek", {})
+    if not status.get("configured"):
+        return {"schema_version": RERANK_SCHEMA_VERSION, "mode": "disabled",
+                "reason": "deepseek-not-configured"}
+
+    client = DeepSeekClient(config)
+    result = rerank_candidates(query, profile, candidates, client)
+    result["model"] = getattr(client, "provider", {}).get("model", "deepseek-chat")
+    return result
+
+
 class Handler(SimpleHTTPRequestHandler):
     server_version = "ScholarLink/1.0"
 
     def _send_json(self, status: int, payload: dict):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(body)
+        except ConnectionError:
+            # The browser may abort a slow search before the response is
+            # written (AbortController in the visualization).  There is no
+            # client left to receive an error response, so close quietly.
+            self.close_connection = True
 
     def do_OPTIONS(self):
         self.send_response(204)
@@ -229,7 +259,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         try:
-            if parsed.path == "/api/health":
+            if parsed.path in ("/api/health", "/health"):
                 return self._send_json(200, {"ok": True, "service": "scholarlink"})
             if parsed.path == "/api/status":
                 config = _api_config()
@@ -269,7 +299,12 @@ class Handler(SimpleHTTPRequestHandler):
         parsed = urlparse(self.path)
         try:
             length = int(self.headers.get("Content-Length", "0"))
+            max_body = 2_000_000 if parsed.path == "/api/rag" else 256_000
+            if length > max_body:
+                return self._send_json(413, {"ok": False, "error": "request body too large"})
             body = json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
+            if parsed.path == "/api/rerank":
+                return self._send_json(200, _rerank_response(body))
             if parsed.path == "/api/rag":
                 return self._send_json(200, _rag_response(body))
             self._send_json(404, {"ok": False, "error": "unknown endpoint"})
@@ -285,7 +320,7 @@ def serve(host: str = "127.0.0.1", port: int = 8000):
     handler = partial(Handler, directory=str(constants.ROOT))
     server = ThreadingHTTPServer((host, port), handler)
     print(f"ScholarLink server: http://{host}:{port}/docs/visualization/", flush=True)
-    print("API: /api/health /api/status /api/search /api/rag", flush=True)
+    print("API: /api/health /api/status /api/search /api/rerank /api/rag", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

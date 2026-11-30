@@ -1,0 +1,299 @@
+% !TeX program = xelatex
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,booktabs,longtable,array,calc}
+\usepackage{graphicx}
+\graphicspath{{./}{./docs/}}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{caption,needspace,placeins}
+\usepackage{hyperref}
+\usepackage{qrcode}
+\definecolor{slblue}{HTML}{173950}
+\definecolor{slteal}{HTML}{08766E}
+\hypersetup{colorlinks=true,linkcolor=slblue,citecolor=slteal,urlcolor=slteal,pdftitle={ScholarLink: Knowledge Graph Enhancement for Acemap Scholarly Search}}
+\captionsetup{font=small,labelfont=bf}
+\urlstyle{same}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setlength{\emergencystretch}{2em}
+\linespread{1.12}
+\title{\textbf{ScholarLink}\\[0.5em]\Large Knowledge Graph Enhancement for Acemap Scholarly Search}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+
+ScholarLink extends Acemap's scholarly search with one-hop query expansion from ConceptNet. It retrieves papers for the original query and its expansion terms, merges duplicate records, and preserves which terms retrieved each paper. In three frozen demonstration queries with a limit of ten papers per request, the number of unique candidates grew from 10 to 40 for both \emph{robotics} and \emph{artificial intelligence}. The \emph{embodied ai} query retained ten candidates because no expansion term was selected. In a separate evaluation of 40 fixed queries using rule-assisted relevance judgments, Graph Rerank achieved an nDCG@10 of 0.8879 compared with 0.8626 for the Acemap-order baseline. The web prototype combines cross-disciplinary profiles with question relevance screening, and offers optional DeepSeek reranking, summaries, paper comparison, and follow-up questions. The offline experiments measure retrieval ranking and component behavior. The effect of the web profile on users' reading decisions remains to be evaluated.
+
+\par\medskip\noindent\textbf{Keywords}\enspace Scholarly search, query expansion, knowledge graphs, personalized ranking, retrieval-augmented generation
+
+\end{abstract}
+
+\section{Background}
+
+A researcher who searches for \emph{robotics} may want papers whose titles use a narrower term such as \emph{telerobotics}. Differences between query terms and paper terminology can limit the set of retrieved candidates. Expanding a query can recover papers beyond the original list, although a concept's proximity to the query in a knowledge graph is only one signal of paper relevance.
+
+Acemap supplies the paper search interface and bibliographic records. ConceptNet represents relations among concepts as typed edges \cite{conceptnet}. ScholarLink uses those edges to generate additional search terms, then records the relation and the retrieved paper's position in each list. The same records support query inspection and reproducible offline comparisons.
+
+\section{Objectives}
+
+The basic objective is to add a reproducible knowledge graph layer to Acemap search. For a given query, the system should retain the original search results, add candidates from identifiable expansion terms, and continue searching when ConceptNet has no usable neighbor. The saved retrieval lists and graph evidence make it possible to compare the original and expanded searches.
+
+The broader system examines whether the candidates are relevant to the research question and how they should be ordered. It also supports graph analysis and citation-based answers. In the web interface, the question determines which papers are eligible for display. A user's occupation, fields, and interests help determine the order among those papers.
+
+\section{Basic problem and datasets}
+
+\subsection{Problem definition}
+
+For a query \(q\), Acemap returns a list \(L_q\). ScholarLink selects one-hop ConceptNet neighbors \(t_i\) and requests a list \(L_{t_i}\) for each selected term. The basic experiment asks how many unique candidates the additional lists contribute, which terms retrieved them, and what the system returns when no expansion is available. Candidate counts measure the size of the retrieved set. The ranking study in Section 7 uses a separate set of relevance judgments.
+
+\subsection{Data sources}
+
+\begin{longtable}{@{}p{.22\linewidth}p{.32\linewidth}p{.37\linewidth}@{}}
+\caption{Project data sources.}\tabularnewline
+\toprule
+Source & Contents & Use \\
+\midrule
+\endfirsthead
+\toprule
+Source & Contents & Use \\
+\midrule
+\endhead
+Acemap & Query results and available publication metadata & Retrieve papers for the original query and its expansions \\
+ConceptNet 5.7 & Concept edges, weights, and provenance & Expand queries, curate the graph, and analyze local neighborhoods \\
+Demonstration queries & robotics, artificial intelligence, embodied ai & Inspect expansion and the original-query fallback \\
+Fixed evaluation set & 40 queries and 1,735 rule-assisted query--paper relevance judgments & Compare ranking methods; human review is pending \\
+OpenAlex \cite{openalex} & A local snapshot of 26 fields, 252 subfields, and 4,516 topics & Let users select profile topics and match them to paper classifications \\
+\bottomrule
+\end{longtable}
+
+The demonstration and evaluation sets use frozen results. The latter also includes queries that ask for recent publications, specify a year range, or request a survey. The demonstration counts do not contribute to the ranking metrics.
+
+\section{Basic search method}
+
+ScholarLink normalizes the query and looks up the corresponding one-hop neighborhood in ConceptNet. It selects expansion candidates using relation types and edge weights, and saves the relation associated with each selected term. It sends the original query and each expansion term separately to Acemap's \texttt{/api/v1/work/search} endpoint. The system retains the rank in each list and deduplicates papers using a normalized DOI, a paper identifier, or a normalized title, in that order. A merged record preserves the terms that retrieved it.
+
+The basic implementation supports weighted reciprocal rank fusion (RRF) \cite{rrf}. A list \(L\) contributes \(w_L/(60+r_L(d))\) to the score of a paper \(d\) ranked at position \(r_L(d)\). The original list has weight 1.0 and expansion lists have weight 0.5. The system sums the contributions from lists containing the paper. If the graph yields no expansion, the original query still runs. Saved responses and graph neighborhoods support offline inspection.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+ font=\small,
+ box/.style={draw=slblue!55,fill=slblue!5,rounded corners=2pt,text width=24mm,minimum height=9mm,align=center},
+ flow/.style={-{Stealth[length=2mm]},semithick,draw=slblue}
+]
+\node[box] (q) at (0,0) {Original query};
+\node[box] (base) at (3.3,0.85) {Acemap\\original list};
+\node[box] (cn) at (3.3,-0.85) {ConceptNet\\one-hop expansion};
+\node[box] (extra) at (6.5,-0.85) {Acemap\\expansion lists};
+\node[box,draw=slteal,fill=slteal!12] (merge) at (9.7,0) {Merge and\\deduplicate};
+\node[box] (rrf) at (12.9,0) {Weighted RRF};
+\draw[flow] (q) -- (base);
+\draw[flow] (q) -- (cn);
+\draw[flow] (cn) -- (extra);
+\draw[flow] (base) -| (merge.north);
+\draw[flow] (extra) -| (merge.south);
+\draw[flow] (merge) -- (rrf);
+\end{tikzpicture}
+\caption{Basic search workflow. The original query keeps its own list. Expansion terms come from the one-hop ConceptNet neighborhood.}
+\label{fig:basic-workflow}
+\end{figure}
+
+\FloatBarrier
+\Needspace{8\baselineskip}
+\section{Basic search results}
+
+\begin{longtable}{@{}p{.21\linewidth}p{.36\linewidth}rrr@{}}
+\caption{Candidate counts for the three frozen demonstration queries.}\tabularnewline
+\toprule
+Query & Expansion terms & Original & Merged & Added \\
+\midrule
+\endfirsthead
+\toprule
+Query & Expansion terms & Original & Merged & Added \\
+\midrule
+\endhead
+robotics & animatronics, artificial intelligence, telerobotics & 10 & 40 & 30 \\
+artificial intelligence & ai, computer science, computer vision & 10 & 40 & 30 \\
+embodied ai & None & 10 & 10 & 0 \\
+\bottomrule
+\end{longtable}
+
+The first two queries each use one original list and three expansion lists, with up to ten papers per list. The reported totals are unique candidates after merging. The third query demonstrates the original-query fallback. The 30 added candidates in each expanded query quantify the change in coverage within these request limits. Their relevance is a separate question, particularly for broad expansion terms such as \emph{artificial intelligence} in the robotics query.
+
+\Needspace{22\baselineskip}
+\section{Five extensions}
+
+Figure~\ref{fig:system-architecture} places the extensions within the full search workflow.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{scholarlink_architecture.png}
+\caption{ScholarLink system architecture. Acemap supplies the main search candidates. OpenAlex supports optional metadata enrichment and profile matching. The question relevance filter controls which papers enter profile-based reranking. Local graph mining supports analysis of expansion and ranking evidence.}
+\label{fig:system-architecture}
+\end{figure}
+
+\subsection{Query understanding and graph reranking}
+
+Query understanding extracts the subject, date constraints, and cues such as \emph{recent} or \emph{survey}. A query that asks for recent work can retain its subject and activate the time feature. Baseline preserves Acemap order. RRF combines the retrieval lists. Graph Rerank takes the retrieved candidates and scores them using Acemap rank, graph evidence, and textual relevance, with a separate time feature when active:
+
+\[
+S_{\mathrm{base}} =
+0.45S_{\mathrm{Acemap}}+0.25S_{\mathrm{graph}}+
+0.20S_{\mathrm{BM25}}+0.10S_{\mathrm{time}}.
+\]
+
+Text relevance uses BM25 \cite{bm25}. The graph score uses matched expansion terms and their relations, and the system retains one-hop evidence paths. The time feature applies when a time condition is recognized or when it is explicitly enabled. An independent multi-hop mode can retrieve related papers through authors or institutions.
+
+\subsection{Knowledge graph cleaning and augmentation}
+
+The \texttt{clean-v1} release validates edge language, relation type, weight, and identifiers. It merges duplicate triples and caps the degree of highly connected nodes. The quality report records 2,653,040 input edges, 2,460,898 output edges, and 989,059 output nodes. The system can also import supplementary facts with provenance. They are stored in a separate table until explicitly merged into the search graph. The experiment in Section 7.2 compares the raw and cleaned graphs. It does not isolate the effect of adding facts.
+
+\subsection{Local graph mining}
+
+The graph module analyzes a local neighborhood from query concepts used as seeds. It provides seeded PageRank, weighted paths, common neighbors, Adamic--Adar, community-based candidates, and meta-path candidates. Weighted paths use inverse edge weights as costs. Common neighbors count shared connections, while Adamic--Adar downweights high-degree shared neighbors. Meta-paths constrain the sequence of edge relations. These methods return candidates, scores, and available paths for inspection. The graph feature in Graph Rerank uses the configured one-hop evidence.
+
+\subsection{Knowledge graph retrieval-augmented generation}
+
+ScholarLink puts graph facts and paper metadata into an evidence context with source identifiers. Its default answer is extractive. With a generative model configured, the backend validates that returned citations refer to the supplied evidence. It falls back to an extractive answer if generation fails, if the output format is invalid, or if references fall outside the context. The website supplies papers that pass screening for the original question and graph facts from the current neighborhood. This follows the retrieval-augmented generation approach of supplying external evidence to the model \cite{rag}. Citation validation establishes that a referenced source is available in the context. Checking whether that source supports a specific claim requires a separate evaluation.
+
+\subsection{Personalization from authorized history}
+
+The command-line module uses explicitly authorized papers from a user's history. It extracts authors, institutions, concepts, topics, and keywords. A record of age \(a\) years receives weight \(0.5^{a/h}\), where \(h\) is the half-life in years. With personalization enabled, the score is \((1-\alpha)S_{\mathrm{base}}+\alpha S_{\mathrm{history}}\), with a default \(\alpha=0.2\). The system uses the base order when authorization or valid history is absent. Section 7.5 evaluates this method. The web profile in Section 9 is selected by the user and can operate without a history.
+
+\section{Ablation study}
+
+\subsection{Ranking methods}
+
+\begin{longtable}[]{@{}lrrrr@{}}
+\caption{Ranker comparison on 40 fixed queries.}\tabularnewline
+\toprule
+Ranker & nDCG@5 & nDCG@10 & Recall@5 & Recall@10 \\
+\midrule
+\endfirsthead
+\toprule
+Ranker & nDCG@5 & nDCG@10 & Recall@5 & Recall@10 \\
+\midrule
+\endhead
+Baseline & 0.8298 & 0.8626 & 0.1752 & 0.3528 \\
+RRF & 0.8264 & 0.8576 & 0.1737 & 0.3499 \\
+Graph Rerank & 0.8670 & 0.8879 & 0.1870 & 0.3606 \\
+\bottomrule
+\end{longtable}
+
+Across the 40 fixed queries, Graph Rerank improved nDCG@10 by 0.0253 and Recall@10 by 0.0078 relative to Baseline. RRF scored slightly below Baseline on both metrics. The methods differ in candidate composition and scoring, so the results do not isolate the individual contributions of graph evidence, BM25, or the time feature. Recall is relative to the available judgments, which still await human review.
+
+\subsection{Raw and cleaned graphs}
+
+The raw graph completed all 40 queries. The cleaned graph completed 39 queries and produced one partial result because an Acemap response for an expansion term was absent from the offline cache. Expansion terms changed for five queries. Across the 39 queries completed by both graphs, nDCG@10 decreased from 0.8851 to 0.8841, a difference of approximately 0.0009 before rounding the two values. Recall@10 was 0.3582 for both. The comparison covers the common subset.
+
+\subsection{Local graph algorithms}
+
+The local snapshot contained 33 edges and 27 nodes, with \emph{robotics} and \emph{artificial intelligence} as seeds. PageRank and weighted paths returned the same top-ten candidate set. Among the methods without a meta-path constraint, pairwise overlap was typically nine or ten candidates. The meta-path result shared seven candidates with each of the other methods. Candidate overlap measures agreement. The experiment did not assign independent relevance judgments to the graph candidates.
+
+\subsection{RAG evidence and fallback}
+
+\begin{longtable}{@{}p{.29\linewidth}rrrp{.25\linewidth}@{}}
+\caption{Evidence configurations and fallback behavior.}\tabularnewline
+\toprule
+Configuration & Graph facts used & Papers & Claims & Observation \\
+\midrule
+\endfirsthead
+\toprule
+Configuration & Graph facts used & Papers & Claims & Observation \\
+\midrule
+\endhead
+Full evidence & 12 & 8 & 10 & Citations passed validation \\
+Graph facts disabled & 1 & 8 & 6 & One graph fact remained \\
+Graph facts only & 12 & 0 & 5 & Citations passed validation \\
+All evidence disabled & 1 & 0 & 1 & One graph fact remained \\
+Generator cites an out-of-context source & 12 & 8 & 10 & Extractive fallback \\
+\bottomrule
+\end{longtable}
+
+Both conditions that disabled graph facts still admitted one fact when \texttt{max\_facts} was zero. They cannot estimate the effect of removing graph evidence entirely. The invalid-citation condition verifies that the backend falls back to an extractive response. Claim counts and citation checks describe system behavior. Factual accuracy was not independently rated.
+
+\Needspace{7\baselineskip}
+\subsection{History profile weight}
+
+\begin{longtable}[]{@{}lrrrr@{}}
+\caption{Target paper ranks under different history weights.}\tabularnewline
+\toprule
+Profile weight \(\alpha\) & 0 & 0.2 & 0.5 & 1.0 \\
+\midrule
+\endfirsthead
+\toprule
+Profile weight \(\alpha\) & 0 & 0.2 & 0.5 & 1.0 \\
+\midrule
+\endhead
+Target paper rank & 13 & 13 & 12 & 3 \\
+\bottomrule
+\end{longtable}
+
+This comparison uses one explicitly authorized synthetic history and 40 candidate papers. The target paper rose from rank 13 to rank 3 at the highest weight. The result establishes that the history signal can change the order in this controlled setup. It does not measure the web profile, LLM reranking, or users' reading outcomes.
+
+\section{API integration and paper workspace}
+
+\subsection{Acemap responses and the retrieval gateway}
+
+The demo runs at \texttt{/demo/}. The combined mode retrieves papers from Acemap and can then request a DeepSeek answer using the available evidence. Users can set the Acemap endpoint and an optional key. If a browser request succeeds, the page parses the returned papers and derives base scores from their response order. Its three ranking views share that base list on this path. The page still applies question screening and rule-based personalization. The direct request does not produce the ConceptNet expansions and three independent base rankings computed by the gateway.
+
+If the direct request fails, the page tries \texttt{/api/search}. The Python gateway uses the project's User-Agent, expands the query, and merges candidates. If the online Acemap request fails, it looks for a matching offline snapshot. The browser route also depends on the remote service's cross-origin policy.
+
+\subsection{DeepSeek reranking}
+
+With a model configured in the backend, the user can send the first 16 papers in the rule-ranked list to \texttt{/api/rerank}. The model is prompted to consider question relevance first, then publication recency, then profile relevance. The backend checks that the response is a valid permutation of the submitted candidates. The interface shows rank changes and available reasons, and retains the rule order if reranking fails. The browser key configures direct requests; the reranking endpoint uses the gateway's model configuration.
+
+\subsection{Summaries, paper briefs, and follow-up questions}
+
+The answer panel summarizes the retrieved evidence. Paper details expose the original abstract, authors, topics, score components, and available evidence paths so readers can inspect the inputs. With DeepSeek configured, a user can request a brief for one paper or compare two or three papers by method, data, contribution, and limitations. A follow-up question such as \emph{Which paper should I read first?} uses the current top eight papers and graph evidence as context. Submitting a new research question clears the prior comparison and follow-up state.
+
+Browser requests prompt the model to use only supplied evidence and return citations. The \texttt{/api/rag} backend checks that citations refer to evidence in the current context and can return an extractive fallback. The RAG ablation covers backend evidence settings and fallback for invalid citations. It does not evaluate the reading briefs, comparison interface, or follow-up experience.
+
+\section{Cross-disciplinary personalization}
+
+The web profile lets users select multiple occupations, fields, and interests. Occupations map to predefined topics. Users can search the local OpenAlex classification using names, aliases, and keywords to select fields or more specific interests. The options cover medicine, education, economics, and the humanities alongside the original computer science topics. Topic identifiers and their ancestors provide classification matches, and titles, abstracts, and metadata provide text matches.
+
+On the gateway path, the applied profile can add requests that combine the research question with an occupation, field, or interest. The page then screens the retrieved papers independently of the profile. Recognized topics in a compound question each require evidence. Remaining content terms require support in the paper text. For \emph{large language model security}, a paper on a medical use of LLMs must also provide evidence related to security to pass this stage.
+
+Let \(O\) be the strongest match among the occupation's associated topics and \(I\) be the mean match across selected fields and interests. When both are present, the profile score is
+
+\[
+S_{\mathrm{profile}}=0.70\,OI+0.15\,O+0.15\,I .
+\]
+
+When only one dimension is selected, its score is used. Papers with equal profile scores retain the base ranker's relative preference. A classification identifier or a full title match carries more weight than a mention in the abstract.
+
+For the broad query \emph{large language models}, a physician with an interest in medicine may see clinical applications move up the list. A security engineer with an interest in cybersecurity may see papers on model security move up instead. This example illustrates the ranking rule. Its effects across different users and disciplines require a separate evaluation. Screening based on terms and classifications can miss relevant papers with different wording or incomplete abstracts.
+
+\section{Conclusion}
+
+On the three frozen demonstration queries, ConceptNet added candidates for both queries with usable expansions, while the third retained its original results. In a separate 40-query study, Graph Rerank achieved the highest nDCG@10 and Recall@10 among the three rankers under the available judgments. Cleaning changed some expansion terms and produced little change on the common successful subset. The synthetic history experiment confirmed that changing the history weight can alter rank. The demonstrator now uses question screening before profile ranking and supports optional reading assistance through DeepSeek. Human review of the relevance judgments and separate tests of the web profile, screening loss, and answer quality remain open.
+
+\section*{Data and implementation}
+
+The implementation follows repository snapshot \href{https://github.com/Beginner-666/Acemap/commit/6b6b85b}{6b6b85b}. The \href{https://github.com/Beginner-666/Acemap/blob/6b6b85b/results/dynamic_queries.json}{frozen search results} provide the demonstration counts. The \href{https://github.com/Beginner-666/Acemap/blob/6b6b85b/docs/ablation_experiments.md}{ablation report} and \href{https://github.com/Beginner-666/Acemap/blob/6b6b85b/results/ablation_report.json}{result JSON} contain the experimental data. The \href{https://github.com/Beginner-666/Acemap/blob/6b6b85b/docs/demo_features.md}{demo documentation} and \href{https://github.com/Beginner-666/Acemap/blob/6b6b85b/demo/index.html}{web implementation} describe the API paths and interface.
+
+\begin{thebibliography}{9}
+\bibitem{conceptnet} Speer, R., Chin, J., and Havasi, C. \emph{ConceptNet 5.5: An Open Multilingual Graph of General Knowledge}. AAAI, 2017. \href{https://arxiv.org/abs/1612.03975}{arXiv:1612.03975}.
+\bibitem{rrf} Cormack, G. V., Clarke, C. L. A., and Büttcher, S. \emph{Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods}. SIGIR, 2009. \href{https://doi.org/10.1145/1571941.1572114}{DOI: 10.1145/1571941.1572114}.
+\bibitem{bm25} Robertson, S., and Zaragoza, H. \emph{The Probabilistic Relevance Framework: BM25 and Beyond}. Foundations and Trends in Information Retrieval, 2009. \href{https://doi.org/10.1561/1500000019}{DOI: 10.1561/1500000019}.
+\bibitem{rag} Lewis, P., et al. \emph{Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks}. NeurIPS, 2020. \href{https://arxiv.org/abs/2005.11401}{arXiv:2005.11401}.
+\bibitem{openalex} Priem, J., Piwowar, H., and Orr, R. \emph{OpenAlex: A Fully-Open Index of Scholarly Works, Authors, Venues, Institutions, and Concepts}. 2022. \href{https://arxiv.org/abs/2205.01833}{arXiv:2205.01833}. \href{https://help.openalex.org/data/topics/}{OpenAlex topic taxonomy}.
+\end{thebibliography}
+
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\section*{Repository and code QR code}
+\begin{minipage}[c]{0.74\linewidth}
+Project repository\quad \url{https://github.com/Beginner-666/Acemap}
+
+Demo source\quad \href{https://github.com/Beginner-666/Acemap/tree/main/demo}{Demo directory on GitHub}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.22\linewidth}
+\centering\qrcode[height=25mm]{https://github.com/Beginner-666/Acemap}
+\end{minipage}
+\end{minipage}
+\end{document}

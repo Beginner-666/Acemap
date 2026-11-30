@@ -30,6 +30,7 @@ ScholarLink 是一个面向学术检索的可复现原型。系统以 Acemap 论
 - 使用 OpenAlex 的 26 个学科、252 个分支和 4,516 个主题选择跨学科画像；保留原有 40 个 CS 快捷方向。
 - 从学科或快捷主题开始，或输入自定义问题实时检索 Acemap；服务不可用时尝试对应离线快照。
 - 提供中英双语可视化页面，以及供页面调用的本地 API 网关。
+- 在可视化 demo 中提供论文悬浮摘要卡片、点击详情与排名证据、DeepSeek 论文速读、最多三篇论文对比和基于当前证据的自然语言追问。
 
 ## 2. 五个拓展阶段
 
@@ -204,6 +205,16 @@ Accept: application/json
 3. 点击“开始探索”。每次提交优先实时请求 Acemap，主查询默认请求 25 条候选；职业组合查询和图谱扩展可能增加候选数量。页面显示结果来源与画像检索方向。
 4. 查看论文排名、画像命中方向和论文详情，使用“显示更多论文”展开结果。切换 Baseline、RRF 或 Graph Rerank 可以改变基础排序；开启画像后，同画像分的论文按基础排序分排列。
 
+当前 demo 还提供一组围绕论文结果的交互功能：
+
+- 将鼠标悬浮在论文卡片上，可快速查看摘要片段、关键词、作者、年份和引用数。
+- 点击论文卡片，可在右侧查看完整摘要、作者、机构、主题、引用数、DOI/论文链接、排名变化、匹配词和图谱证据；点击“论文速读”可让 DeepSeek 生成问题、方法、贡献、局限和关键词摘要。
+- 每张论文卡片都可以加入“论文对比”，最多选择 3 篇后点击“生成对比”，让 DeepSeek 按方法、数据、贡献、局限和阅读建议进行比较。
+- 在“自然语言追问”中直接提问，例如“哪篇论文最适合作为研究起点？”。回答只使用当前 Top-K 论文和图谱证据，并显示引用标识。
+- 页面默认使用 `Acemap + DeepSeek` 联合流程：Acemap 召回论文，DeepSeek 基于同一批论文和图谱证据生成回答。设置区域会同时包含两组接口配置，可以一次填写并点击“应用并测试”；没有配置时自动回退到本地搜索和证据摘要。
+
+推荐演示顺序是：输入一个自然语言研究问题 → 查看查询理解和概念扩展 → 悬浮或点击论文查看证据 → 选择 2–3 篇论文进行对比 → 在追问框继续提问 → 切换研究画像观察排序变化。完整的页面交互、API 回退逻辑和常见问题见 [`docs/demo_features.md`](docs/demo_features.md)。
+
 例如选择“安全工程师”和“大语言模型”，再查询“大语言模型”，后端会查询 `large language models` 及 `large language models security`。页面优先提升同时匹配大模型和安全方向的论文；标题明确讨论安全的证据强于摘要中顺带提及安全。
 
 页面初次加载展示 `robotics` 快照。原有 CS 快捷主题共 40 个，其中 23 个有同名离线结果，17 个需要实时召回；新增学科的论文通常需要实时召回。查询失败时有匹配快照就显示快照，否则显示不可用状态。实时请求的论文响应在当前流程中保留于内存。
@@ -250,7 +261,7 @@ python -m src check-api --config config/api.local.json
 
 启用 DeepSeek 时，将 `providers.deepseek.enabled` 设为 `true`，确认 `base_url`、`model` 和 `api_key_env`，并在设置密钥的同一个终端启动或重启服务。示例配置默认关闭 DeepSeek。
 
-`config/api.local.json`、`.env` 和密钥均已加入忽略规则，不要提交到仓库。DeepSeek 的 `base_url` 应指向兼容 `/chat/completions` 的服务地址。API 配置检查不会发起网络请求，也不会打印密钥；页面选择 DeepSeek 模式后，服务不可用会自动回退到带引用的抽取式回答。“LLM 精排 Top 16”按钮复用同一份 DeepSeek 配置，未启用或缺少密钥时按钮不可用，规则排序保持正常。
+`config/api.local.json`、`.env` 和密钥均已加入忽略规则，不要提交到仓库。DeepSeek 的 `base_url` 应指向兼容 `/chat/completions` 的服务地址。API 配置检查不会发起网络请求，也不会打印密钥；页面默认使用 `Acemap + DeepSeek` 联合流程，任一服务不可用时自动回退到本地检索或带引用的抽取式回答。“LLM 精排 Top 16”按钮复用同一份 DeepSeek 配置，未启用或缺少密钥时按钮不可用，规则排序保持正常。
 
 ## 10. 结果文件
 
@@ -301,4 +312,5 @@ ConceptNet assertions 来自官方公开数据，边的来源和许可信息随�
 - [`docs/further_implementation.md`](docs/further_implementation.md)：`further` 分支方案、API 开关和可视化链路
 - [`docs/interface_protocol.md`](docs/interface_protocol.md)：输出协议和版本约束
 - [`docs/online_and_data_pipeline.md`](docs/online_and_data_pipeline.md)：在线 API 与完整数据处理
+- [`docs/demo_features.md`](docs/demo_features.md)：可视化 demo、论文交互和 DeepSeek 功能说明
 - [`docs/project_overview_and_extensions.md`](docs/project_overview_and_extensions.md)：项目介绍和拓展点

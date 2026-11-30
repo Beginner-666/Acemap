@@ -181,6 +181,22 @@ POST /api/rag
 
 浏览器只访问本地网关，第三方密钥留在 Python 进程中。完整接口和数据流见 [`docs/online_and_data_pipeline.md`](docs/online_and_data_pipeline.md)。
 
+### Acemap 论文搜索接入
+
+网页初次加载时展示仓库中的 `robotics` 快照。提交研究问题后，浏览器向本地网关发出 `GET /api/search?q=...&live=1`，再由 Python 后端的 `AcemapClient` 使用标准库 `urllib` 调用 Acemap 论文搜索 API。
+
+```text
+GET https://acemap.info/api/v1/work/search?keyword=robotics&order=desc&page=1&size=25
+User-Agent: AI3602-PilotProject/1.0
+Accept: application/json
+```
+
+请求会对 `keyword` 做 URL 编码，固定请求第 1 页，按相关性降序排列。网页实时检索默认每次请求 25 条候选。当前客户端无需配置 Acemap API 密钥。除主查询外，ConceptNet 扩展词和已应用的画像方向也可触发额外召回。ScholarLink 将候选合并去重，再进行基础排序、问题相关性筛选和画像重排。
+
+实时请求成功时，页面显示“Acemap 实时结果”。请求失败时，本地网关尝试返回与问题匹配的演示或评估快照。没有对应快照时，页面提示 Acemap 暂不可用。
+
+相关实现见 [Acemap 客户端](src/acemap_client.py)、[请求地址与程序标识](src/constants.py) 和 [本地网关](src/server.py)。
+
 ### 页面使用
 
 1. 在页面顶部的“个性化设置”选择“自定义画像”，多选职业、研究领域和具体兴趣。先选择领域可缩小兴趣候选，输入中英文关键词继续搜索，勾选结果后点击“应用画像”。已选兴趣显示在上方，可逐个移除；切换领域筛选会保留已选兴趣。也可选择 `None` 关闭画像。

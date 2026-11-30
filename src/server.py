@@ -319,7 +319,7 @@ class Handler(SimpleHTTPRequestHandler):
 def serve(host: str = "127.0.0.1", port: int = 8000):
     handler = partial(Handler, directory=str(constants.ROOT))
     server = ThreadingHTTPServer((host, port), handler)
-    print(f"ScholarLink server: http://{host}:{port}/docs/visualization/", flush=True)
+    print(f"ScholarLink server: http://{host}:{port}/demo/", flush=True)
     print("API: /api/health /api/status /api/search /api/rerank /api/rag", flush=True)
     try:
         server.serve_forever()

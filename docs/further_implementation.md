@@ -86,7 +86,7 @@ API 未配置、网络请求失败或回答引用不在上下文中时，系统�
 
 ## 4. 可视化完整链路
 
-`docs/visualization/index.html` 已更新为双语交互式演示，默认从现有快照加载：
+`demo/index.html` 已更新为双语交互式演示，默认从现有快照加载：
 
 1. 查询输入和查询意图标签：主题、领域、时间和研究目标；
 2. ConceptNet 概念与论文关系图；
@@ -129,7 +129,7 @@ python -m http.server 8000
 浏览器打开：
 
 ```text
-http://localhost:8000/docs/visualization/
+http://localhost:8000/demo/
 ```
 
 ## 5. 推荐的后端接入方式

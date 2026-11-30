@@ -11,7 +11,7 @@ python -m src serve --host 127.0.0.1 --port 8000
 浏览器访问：
 
 ```text
-http://127.0.0.1:8000/docs/visualization/
+http://127.0.0.1:8000/demo/
 ```
 
 该命令同时提供静态页面和本地 API 网关：

@@ -61,7 +61,7 @@ ScholarLink 是一个面向学术检索的可复现原型。系统以 Acemap 论
 画像分 = 0.70 × 职业分 × 兴趣分 + 0.15 × 职业分 + 0.15 × 兴趣分
 ```
 
-仅选择职业或兴趣时使用对应分量。画像分为排序的首要依据，同分时参考当前排序器。全部候选均未命中画像时，保留当前排序器的顺序。页面画像在当前会话内生效。实现位于 `docs/visualization/research-topics.js`、`docs/visualization/taxonomy.js` 和 `docs/visualization/index.html`。
+仅选择职业或兴趣时使用对应分量。画像分为排序的首要依据，同分时参考当前排序器。全部候选均未命中画像时，保留当前排序器的顺序。页面画像在当前会话内生效。实现位于 `demo/research-topics.js`、`demo/taxonomy.js` 和 `demo/index.html`。
 
 页面还提供可选的“LLM 精排 Top 16”按钮。它不改变规则画像重排，只把通过研究问题相关性筛选、完成规则排序后的前 16 篇候选交给后端 `/api/rerank`，由 DeepSeek 按“query 贴合度 → 发布时间较新 → 用户画像相关性”的固定优先级重新排列。请求在后台执行，页面先显示规则顺序；失败、超时或未配置密钥时保留规则顺序。页面初始仍显示 8 篇，展开到 16 篇；精排后原本第 9–16 名的论文可能进入当前显示的 8 篇，这是预期行为。未应用画像时也可以精排，此时提示词忽略画像优先级。
 
@@ -165,7 +165,7 @@ python .\acemap_search.py personalize `
 python -m src serve --host 127.0.0.1 --port 8000
 ```
 
-浏览器打开 <http://127.0.0.1:8000/docs/visualization/>。网关提供：
+浏览器打开 <http://127.0.0.1:8000/demo/>。网关提供：
 
 ```text
 GET  /api/health
@@ -264,7 +264,7 @@ Acemap/
 ├─ data/*sqlite                 本地可重建索引（被 gitignore 忽略）
 ├─ data/*cache                  论文/图谱请求缓存（被 gitignore 忽略）
 ├─ results/                     冻结结果和质量报告
-├─ docs/visualization/          双语可视化页面
+├─ demo/          双语可视化页面
 ├─ docs/                       协议、实现和数据处理文档
 ├─ tests/                       回归测试
 └─ verify_results.py            离线结果校验入口

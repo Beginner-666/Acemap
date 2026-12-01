@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScholarLink — A0 Research Poster</title>
+<style>
+@page{size:1189mm 841mm;margin:0}
+:root{--u:1.6px;--navy:#0b2e59;--blue:#1f5fae;--teal:#08766e;--gold:#bd9024;--ink:#172c43;--muted:#526577;--line:#cbd8e6;--soft:#edf3fa;--serif:Georgia,"Times New Roman","Noto Serif CJK SC","SimSun",serif}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#182638}
+body{font-family:"Helvetica Neue",Arial,"Microsoft YaHei",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.poster{width:calc(1189 * var(--u));height:calc(841 * var(--u));margin:16px auto;padding:calc(10 * var(--u)) calc(12 * var(--u)) calc(8 * var(--u));background:linear-gradient(180deg,#f3f7fd,#f9fbfd);position:relative;display:grid;grid-template-rows:calc(120 * var(--u)) calc(30 * var(--u)) minmax(0,1fr);gap:calc(8 * var(--u))}
+.poster:before{content:"";position:absolute;top:0;left:0;right:0;height:calc(5 * var(--u));background:linear-gradient(90deg,var(--navy),var(--blue) 70%,var(--gold))}
+.header{display:grid;grid-template-columns:minmax(0,1fr) calc(310 * var(--u));gap:calc(24 * var(--u));align-items:center;border-bottom:calc(1.3 * var(--u)) solid var(--blue);padding-bottom:calc(8 * var(--u))}
+.title h1{margin:0;font-size:calc(22 * var(--u));line-height:1.12;letter-spacing:-.025em;color:var(--navy);font-weight:900}
+.title h1 em{font-style:normal;color:var(--gold)}
+.subtitle{font-size:calc(10.2 * var(--u));line-height:1.3;color:var(--blue);margin-top:calc(4 * var(--u));font-weight:600}
+.authors{margin-top:calc(7 * var(--u));font-size:calc(9.1 * var(--u));font-weight:800;color:var(--navy)}
+.authors sup{font-size:65%}
+.affiliation{margin-top:calc(3 * var(--u));font-size:calc(6.4 * var(--u));line-height:1.4;color:var(--muted)}
+.brand{display:flex;flex-direction:column;gap:calc(10 * var(--u));align-items:flex-end}
+.brand img{display:block;width:100%;height:auto;object-fit:contain}
+.brand-note{font-size:calc(6.7 * var(--u));color:var(--blue);letter-spacing:.12em;text-transform:uppercase;font-weight:700;text-align:right}
+.takeaway{display:flex;align-items:center;gap:calc(12 * var(--u));padding:calc(5 * var(--u)) calc(10 * var(--u));border-left:calc(3 * var(--u)) solid var(--gold);background:#e8f0fa;border-radius:calc(3 * var(--u));font-size:calc(9 * var(--u));line-height:1.3}
+.takeaway strong{white-space:nowrap}
+.body-grid{min-height:0;display:grid;grid-template-columns:330fr 450fr 361fr;gap:calc(10 * var(--u))}
+.column{min-height:0;display:grid;gap:calc(8 * var(--u))}
+.left{grid-template-rows:175fr 233fr 223fr}
+.center{grid-template-rows:305fr 334fr}
+.right{grid-template-rows:178fr 245fr 100fr 100fr}
+.card{min-height:0;background:#fff;border:calc(.65 * var(--u)) solid var(--line);border-left:calc(3 * var(--u)) solid var(--blue);border-radius:calc(4 * var(--u));padding:calc(8 * var(--u));box-shadow:0 calc(1 * var(--u)) calc(2 * var(--u)) #173e6610;display:flex;flex-direction:column;gap:calc(5 * var(--u))}
+.gold{border-left-color:var(--gold)}.teal{border-left-color:var(--teal)}
+.section-title{display:flex;gap:calc(5 * var(--u));align-items:center;margin:0;color:var(--navy);font-size:calc(13.2 * var(--u));line-height:1.08;font-weight:900;flex-shrink:0}
+.num{display:grid;place-items:center;flex-shrink:0;width:calc(15 * var(--u));height:calc(15 * var(--u));border-radius:50%;color:#fff;background:var(--blue);font-size:calc(8.4 * var(--u))}
+.gold .num{background:var(--gold)}.teal .num{background:var(--teal)}
+p,ul,figure{margin:0}
+p,li{font-family:var(--serif);font-size:calc(10 * var(--u));line-height:1.2}
+ul{padding-left:calc(11 * var(--u));display:grid;gap:calc(3 * var(--u))}
+strong{color:var(--navy)}
+.subhead{margin:0;font-size:calc(9.8 * var(--u));line-height:1.15;color:var(--navy);font-weight:800}
+.small{font-size:calc(8.3 * var(--u));line-height:1.22;color:var(--muted)}
+.callout{padding:calc(6 * var(--u));background:var(--soft);border-radius:calc(3 * var(--u));font-family:var(--serif);font-size:calc(9.5 * var(--u));line-height:1.2}
+.callout.dark{background:var(--navy);color:white}.callout.dark strong{color:#ffe3a0}
+.spacer{flex:1;min-height:0}
+.flow{display:grid;gap:calc(2.5 * var(--u));text-align:center;padding:calc(5 * var(--u));background:var(--soft);border-radius:calc(3 * var(--u));font-size:calc(9 * var(--u));line-height:1.2}
+.flow .arrow{color:var(--gold);font-size:calc(9 * var(--u));line-height:.8}
+.flow strong{font-size:calc(10 * var(--u))}
+.equation{padding:calc(5 * var(--u));border:calc(.5 * var(--u)) solid var(--line);font-size:calc(8.2 * var(--u));line-height:1.3;text-align:center;color:var(--navy);background:#f9fbfd;border-radius:calc(3 * var(--u))}
+.equation sub{font-size:70%}
+table{width:100%;border-collapse:collapse;font-size:calc(8.5 * var(--u));line-height:1.2;font-variant-numeric:tabular-nums}
+th{color:var(--navy);background:var(--soft);font-weight:700;text-align:left;border-bottom:calc(.7 * var(--u)) solid var(--line)}
+th,td{padding:calc(4 * var(--u)) calc(3 * var(--u));vertical-align:top}td{border-bottom:calc(.5 * var(--u)) solid #dce5ed}
+td:not(:first-child),th:not(:first-child){text-align:right;white-space:nowrap}
+tr.best td{background:#edf7f4;font-weight:700;color:var(--teal)}
+.result-line{font-size:calc(12 * var(--u));font-weight:800;color:var(--teal);padding:calc(5 * var(--u)) 0}
+.stages{display:grid;gap:calc(4.5 * var(--u))}
+.stage{display:grid;grid-template-columns:calc(19 * var(--u)) minmax(0,1fr);gap:calc(5 * var(--u));padding:calc(4 * var(--u)) 0;border-bottom:calc(.5 * var(--u)) solid #dce5ed}
+.stage:last-child{border-bottom:0}
+.stage-id{font-size:calc(10 * var(--u));font-weight:900;color:var(--gold);padding-top:calc(1 * var(--u))}
+.stage h3{margin:0 0 calc(2 * var(--u));font-size:calc(10 * var(--u));line-height:1.1;color:var(--navy)}
+.stage p{font-size:calc(9.4 * var(--u));line-height:1.18}
+figure{min-height:0;display:flex;flex-direction:column;gap:calc(3 * var(--u));flex:1}
+.figure-stage{min-height:0;flex:1;display:flex;align-items:center;justify-content:center}
+.figure-stage img{width:100%;height:100%;object-fit:contain;display:block}
+figcaption{font-family:var(--serif);font-size:calc(7.6 * var(--u));line-height:1.18;color:var(--muted)}
+.ablation-notes{display:grid;grid-template-columns:1fr 1fr;gap:calc(4 * var(--u))}
+.ablation-notes p{padding:calc(4 * var(--u));background:#f5f8fb;border-radius:calc(3 * var(--u));font-size:calc(7.7 * var(--u));line-height:1.18}
+.api-row{display:grid;grid-template-columns:calc(76 * var(--u)) 1fr;gap:calc(5 * var(--u));align-items:start}
+.api-row code{font-size:calc(7.6 * var(--u));color:var(--blue);padding-top:calc(1 * var(--u));font-weight:700}
+.api-row p{font-size:calc(9.2 * var(--u));line-height:1.18}
+.divider{height:calc(.6 * var(--u));background:var(--line);flex-shrink:0}
+.profile-path{padding:calc(5 * var(--u));background:#edf7f4;font-size:calc(8.8 * var(--u));font-weight:700;line-height:1.2;text-align:center;color:var(--teal);border-radius:calc(3 * var(--u))}
+.right p{font-size:calc(9.4 * var(--u));line-height:1.2}.right p.small{font-size:calc(8 * var(--u))}
+.references{display:grid;grid-template-columns:minmax(0,1fr) calc(53 * var(--u));gap:calc(6 * var(--u));align-items:center;flex:1}
+.references p{font-family:"Helvetica Neue",Arial,sans-serif;font-size:calc(6.6 * var(--u));line-height:1.3}
+.code{color:var(--navy);text-decoration:none;text-align:center;font-size:calc(6.6 * var(--u));font-weight:700}
+.code img{width:calc(50 * var(--u));height:calc(50 * var(--u));display:block;margin:auto auto calc(2 * var(--u))}
+.repo{font-size:calc(7 * var(--u));color:var(--blue);text-decoration:none}
+@media print{:root{--u:1mm}html,body{width:1189mm;height:841mm;background:white}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.poster{margin:0;break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<main class="poster">
+ <header class="header">
+  <div class="title">
+   <h1><em>ScholarLink:</em> Personalized Scholarly Search<br>and Retrieval-Augmented Question Answering</h1>
+   <div class="subtitle">via Knowledge Graph Curation and Mining</div>
+   <div class="authors">Ningkai Wu<sup>*</sup> &nbsp;·&nbsp; Zichun Lin<sup>*</sup> &nbsp;·&nbsp; Yuhe Liu<sup>*</sup></div>
+   <div class="affiliation">School of Electronic Information and Electrical Engineering, Shanghai Jiao Tong University<br><sup>*</sup> Equal contribution</div>
+  </div>
+  <div class="brand"><img src="{{LOGO}}" alt="Shanghai Jiao Tong University and School of Electronic Information and Electrical Engineering"><div class="brand-note">Knowledge graphs · Scholarly retrieval · RAG</div></div>
+ </header>
+ <section class="takeaway"><strong>From query to evidence.</strong><span>Broaden scholarly retrieval, inspect graph evidence, and personalize the reading workflow.</span></section>
+ <section class="body-grid">
+  <div class="column left">
+   <article class="card">
+    <h2 class="section-title"><span class="num">1</span>Background &amp; objectives</h2>
+    <p>Research questions and paper titles often use different terms. A search for <strong>robotics</strong> may miss work indexed under <strong>telerobotics</strong>.</p>
+    <p>Acemap supplies scholarly records; ConceptNet adds typed concept relations for query expansion [1].</p>
+    <div class="callout dark"><strong>Objective:</strong> build a reproducible graph layer that broadens search while preserving the original results and their retrieval evidence.</div>
+    <ul><li>Retain the original query as a fallback.</li><li>Trace added papers to terms and relations.</li><li>Evaluate coverage and ranking separately.</li></ul>
+   </article>
+   <article class="card gold">
+    <h2 class="section-title"><span class="num">2</span>Basic implementation</h2>
+    <div class="flow"><strong>Query normalization</strong><span class="arrow">↓</span><span>ConceptNet one-hop neighbors<br>selected by relation type and edge weight</span><span class="arrow">↓</span><strong>Acemap: original + expansion lists</strong><span class="arrow">↓</span><span>Merge → deduplicate → weighted RRF [2]</span></div>
+    <p>Deduplicate by normalized DOI, paper ID, then title. Each merged record preserves its retrieval terms and ranks.</p>
+    <div class="equation">S<sub>RRF</sub>(d) = Σ<sub>L∋d</sub> w<sub>L</sub> / (60 + r<sub>L</sub>(d))<br>Original list: w = 1.0 &nbsp;·&nbsp; Expansion lists: w = 0.5</div>
+    <p class="small"><strong>Example:</strong> robotics → animatronics, artificial intelligence, telerobotics (up to 10 papers/list). Saved responses and graph neighborhoods support offline inspection.</p>
+   </article>
+   <article class="card teal">
+    <h2 class="section-title"><span class="num">3</span>Basic retrieval results</h2>
+    <p>Three frozen queries test candidate coverage and the no-expansion fallback.</p>
+    <table aria-label="Basic retrieval candidate coverage"><thead><tr><th>Query</th><th>Original</th><th>Merged</th></tr></thead><tbody><tr class="best"><td>robotics</td><td>10</td><td>40</td></tr><tr class="best"><td>artificial intelligence</td><td>10</td><td>40</td></tr><tr><td>embodied ai</td><td>10</td><td>10</td></tr></tbody></table>
+    <div class="result-line">+30 unique candidates per expanded query</div>
+    <p>Both expanded queries combine one original list and three expansion lists. <em>Embodied ai</em> keeps its original ten results.</p>
+    <p class="small"><strong>Interpretation:</strong> candidate counts measure coverage within the request limit. Ranking relevance is evaluated separately.</p>
+   </article>
+  </div>
+  <div class="column center">
+   <article class="card">
+    <h2 class="section-title"><span class="num">4</span>Five-stage extension</h2>
+    <div class="stages">
+     <div class="stage"><span class="stage-id">E1</span><div><h3>Query understanding &amp; graph reranking</h3><p>Recognize subject, date and survey intent. Combine Acemap rank, graph evidence and BM25 [5], with a conditional time feature; retain one-hop evidence paths.</p></div></div>
+     <div class="stage"><span class="stage-id">E2</span><div><h3>Graph cleaning &amp; augmentation</h3><p>Validate edges, merge duplicates and cap node degree: <strong>2.65M → 2.46M edges; 989K nodes</strong>. Supplementary facts retain provenance and remain separate until explicitly merged.</p></div></div>
+     <div class="stage"><span class="stage-id">E3</span><div><h3>Local graph mining</h3><p>Inspect candidates and paths using seeded PageRank, weighted paths, common neighbors, Adamic–Adar, communities and relation-constrained meta-paths.</p></div></div>
+     <div class="stage"><span class="stage-id">E4</span><div><h3>Knowledge graph RAG</h3><p>Provide graph facts and paper metadata with source IDs [3]. Invalid output or out-of-context citations trigger an <strong>extractive fallback</strong>; citation validity does not establish claim accuracy.</p></div></div>
+     <div class="stage"><span class="stage-id">E5</span><div><h3>Personalization from authorized history</h3><p>Use authors, institutions and topics from authorized reading history, with time decay. Blend history and base scores with weight α (default 0.2); keep base order when history is unavailable.</p></div></div>
+    </div>
+    <div class="equation"><strong>E1:</strong> S<sub>base</sub> = 0.45 S<sub>Acemap</sub> + 0.25 S<sub>graph</sub> + 0.20 S<sub>BM25</sub> + 0.10 S<sub>time</sub></div>
+   </article>
+   <article class="card gold">
+    <h2 class="section-title"><span class="num">5</span>Experiments &amp; ablations</h2>
+    <p class="small"><strong>40 fixed queries · 1,735 rule-assisted judgments</strong>; human review is pending. Frozen outputs support repeatable comparisons.</p>
+    <figure><div class="figure-stage"><img src="{{ABLATION}}" alt="Four ablations: ranker metrics, graph cleaning, history weight sensitivity and RAG evidence configurations"></div><figcaption>Paper-reported results. (c) uses one synthetic history and 40 papers; (d) reports extractive claim counts.</figcaption></figure>
+    <div class="ablation-notes">
+     <p><strong>E1 · Ranking.</strong> nDCG@10: 0.8626 → <strong>0.8879</strong> (+0.0253); Recall@10: 0.3528 → <strong>0.3606</strong>. Candidate sets and scoring both differ.</p>
+     <p><strong>E2 · Cleaning.</strong> On 39 common completed queries, nDCG@10: 0.8851 → 0.8841; Recall@10 stays 0.3582. One cache miss excluded.</p>
+     <p><strong>E3 · Mining.</strong> On 27 nodes / 33 edges, PageRank and weighted paths share the top ten; meta-path overlap is 7/10. Agreement is not relevance.</p>
+     <p><strong>E4 / E5 · Behavior.</strong> Graph-disabled runs retain one fact; accuracy is unrated. History weight α: 0 → 1 moves target rank 13 → 3, without testing user benefit.</p>
+    </div>
+   </article>
+  </div>
+  <div class="column right">
+   <article class="card teal">
+    <h2 class="section-title"><span class="num">6</span>API integration</h2>
+    <div class="api-row"><code>Acemap</code><p>Call <strong>/api/v1/work/search</strong> for paper records; endpoint and optional key are configurable.</p></div>
+    <div class="api-row"><code>/api/search</code><p>On direct-request failure, the gateway expands and merges queries; failed online retrieval can use a matching offline snapshot.</p></div>
+    <div class="api-row"><code>/api/rerank</code><p>Optional DeepSeek reranks the first <strong>16 papers</strong>. Validate the returned permutation; preserve rule order on failure.</p></div>
+    <div class="api-row"><code>/api/rag</code><p>Validate citations against supplied evidence and return an extractive fallback when needed.</p></div>
+    <p class="small"><strong>Route distinction:</strong> direct browser results share one base list; the gateway computes ConceptNet expansion and independent ranking variants.</p>
+   </article>
+   <article class="card">
+    <h2 class="section-title"><span class="num">7</span>Further: personalized reading</h2>
+    <p><strong>Cross-disciplinary profiles:</strong> select occupations, fields and interests from an OpenAlex taxonomy of <strong>26 fields, 252 subfields and 4,516 topics</strong> [4].</p>
+    <div class="profile-path">Research question → relevance screening<br>→ profile-aware ordering → reading assistance</div>
+    <p>Screening checks the question independently of the profile. For <em>LLM security</em>, medical LLM papers must also supply security-related evidence.</p>
+    <div class="equation">S<sub>profile</sub> = 0.70 OI + 0.15 O + 0.15 I</div>
+    <p class="small">O: strongest occupation-topic match; I: mean field/interest match. If only one dimension is selected, use its score.</p>
+    <div class="divider"></div>
+    <h3 class="subhead">Interactive page</h3>
+    <p>Inspect abstracts, scores and evidence paths; request a paper brief, compare 2–3 papers, or ask follow-up questions using the top eight papers and graph evidence.</p>
+    <p class="small">DeepSeek assistance is optional. Web-profile benefit, screening loss and reading outcomes remain untested.</p>
+   </article>
+   <article class="card gold">
+    <h2 class="section-title"><span class="num">8</span>Conclusion</h2>
+    <p>Graph expansion broadens candidate coverage. Graph Rerank leads the tested rankers under the available judgments; history signals can change ordering.</p>
+    <p class="small"><strong>Next:</strong> human relevance review and separate evaluations of screening, answer accuracy and personalized reading.</p>
+   </article>
+   <article class="card gold">
+    <h2 class="section-title">References &amp; code</h2>
+    <div class="references"><div><p>[1] Speer et al. ConceptNet 5.5. AAAI, 2017.<br>[2] Cormack et al. Reciprocal Rank Fusion. SIGIR, 2009.<br>[3] Lewis et al. Retrieval-Augmented Generation. NeurIPS, 2020.<br>[4] Priem et al. OpenAlex. 2022.<br>[5] Robertson &amp; Zaragoza. BM25 and Beyond. 2009.</p></div><a class="code" href="https://github.com/Beginner-666/Acemap"><img src="{{QR}}" alt="GitHub repository QR code">Code &amp; data</a></div>
+    <a class="repo" href="https://github.com/Beginner-666/Acemap">github.com/Beginner-666/Acemap</a>
+   </article>
+  </div>
+ </section>
+</main>
+</body>
+</html>

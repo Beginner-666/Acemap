@@ -113,7 +113,7 @@
     .sidebar-mark{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;color:#fff;background:#292825;box-shadow:3px 3px 0 #d3c3b9;font-size:14px}
     .sidebar-caption{margin:45px 10px 11px;color:#a19c91;font-size:9px;font-weight:800;letter-spacing:.16em}
     .sidebar-nav,.sidebar-foot{display:grid;gap:3px}
-    .sidebar-link{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:10px;color:#716e67;text-decoration:none;font-size:12px;font-weight:650;transition:background .18s,color .18s,transform .18s}
+    .sidebar-link{display:flex;align-items:center;gap:11px;width:100%;padding:10px 11px;border:0;border-radius:10px;color:#716e67;background:transparent;text-align:left;text-decoration:none;font-size:12px;font-weight:650;transition:background .18s,color .18s,transform .18s}
     .sidebar-link:hover{color:#292825;background:rgba(255,254,250,.78);transform:translateX(2px)}
     .sidebar-link.active{color:#9d4f31;background:#e8ddd5;box-shadow:inset 0 0 0 1px #e1cfc3}
     .sidebar-icon{display:grid;place-items:center;width:19px;height:19px;color:#a35a3d;font-size:17px;line-height:1}
@@ -141,9 +141,129 @@
     .paper-hover-card{border-color:#d8b7a6;background:rgba(255,254,250,.98);box-shadow:0 20px 52px rgba(65,44,33,.2)}
     .ai-grid,.analysis-grid{gap:18px}.ai-action.primary,.llm-rerank{background:#3a3632!important;border-color:#3a3632!important;color:#fff!important}.ai-output{border-color:#e8ded5;background:#f8f4ee}.answer{background:#fffefa}.api-badge{background:#f5f1eb}.api-badge.ready span{color:#4f8067}.api-badge.pending span{color:#ae6846}
     .pipeline{gap:9px}.step{border-radius:14px;background:#403a35}.step:not(:last-child)::after{color:#bd7658}.step-num{color:#dfb39c}.step small{color:#d0c0b3}.foot{border-top:1px solid #e5e1d9;padding-top:20px;color:#999187}
+    .topbar .brand{display:none}.topbar{justify-content:flex-end}
+    .hero h1{max-width:920px;white-space:normal;overflow:visible;text-wrap:balance;line-height:1.06}
+    .modal-backdrop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;background:rgba(43,37,32,.34);backdrop-filter:blur(8px)}
+    .modal-backdrop[hidden]{display:none}
+    .settings-modal{width:min(760px,100%);max-height:min(88vh,900px);overflow:auto;border:1px solid #ded7ce;border-radius:22px;background:#fffefa;box-shadow:0 28px 90px rgba(43,32,25,.24)}
+    .modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:25px 27px 18px;border-bottom:1px solid #eee8df;background:linear-gradient(135deg,#f8f4ee,#fffefa)}
+    .modal-eyebrow{margin-bottom:5px;color:#a65336;font-size:10px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+    .modal-header h2{margin:0;color:#35322e;font-size:23px;letter-spacing:-.03em}
+    .modal-close{display:grid;place-items:center;width:32px;height:32px;border:1px solid #e1d9d0;border-radius:50%;color:#777068;background:#fffefa;font-size:21px;line-height:1;cursor:pointer}
+    .modal-close:hover{color:#9c4f32;border-color:#d8b5a3;background:#f9eee8}
+    .modal-content{padding:0 25px 25px}.modal-content .profile-collapsible{margin:0}.modal-content .profile-summary{display:none}.modal-content .profile-panel{display:block;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;padding:22px 0 0}.modal-content .profile-copy{width:100%}.modal-content .profile-form{width:100%}.modal-content .profile-form fieldset{width:100%;background:#faf7f2}.modal-content .profile-form .profile-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));width:100%;max-height:240px;overflow:auto}.modal-content .profile-form .profile-options label{width:100%}.modal-content .profile-bars{width:100%;margin-top:20px}.modal-content .api-input-panel{display:block;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;padding:22px 0 0}.modal-content .api-input-head{padding:0}.modal-content .api-input-fields{background:#faf7f2}
+    body.modal-open{overflow:hidden}
     @media(max-width:1040px){.app-sidebar{position:static;width:auto;height:auto;min-height:0;display:block;padding:15px 18px;border-right:0;border-bottom:1px solid #dedbd3}.sidebar-caption,.sidebar-spacer,.sidebar-foot{display:none}.sidebar-brand{padding:0}.sidebar-nav{display:flex;gap:3px;margin-top:13px;overflow:auto}.sidebar-link{white-space:nowrap}.shell{margin-left:0;padding:22px 28px 60px}.topbar{position:static;margin-bottom:34px}.workspace>aside{position:static}.hero:after{display:none}}
-    @media(max-width:700px){.shell{padding:17px 16px 48px}.hero{padding:26px 20px 22px;border-radius:19px}.hero h1{font-size:35px}.hero-copy{font-size:14px}.query-box{padding:11px 12px}.journey{padding:15px}.section-head{display:block}.section-head .chip,.section-head .result-actions{margin-top:9px}.foot{display:block;line-height:1.9}}
+    @media(max-width:700px){.shell{padding:17px 16px 48px}.hero{padding:26px 20px 22px;border-radius:19px}.hero h1{font-size:35px}.hero-copy{font-size:14px}.query-box{padding:11px 12px}.journey{padding:15px}.section-head{display:block}.section-head .chip,.section-head .result-actions{margin-top:9px}.foot{display:block;line-height:1.9}.modal-backdrop{padding:12px}.settings-modal{max-height:94vh;border-radius:17px}.modal-header{padding:20px 19px 15px}.modal-content{padding:0 18px 20px}.modal-content .profile-panel{display:block}.modal-content .api-input-fields{grid-template-columns:1fr}}
+    /* Layout refinements: preserve the existing modules, controls and theme. */
+    .shell{padding:24px clamp(24px,3.5vw,64px) 64px}
+    .shell>section,.shell>nav,.shell>footer,.shell>p{max-width:1200px;margin-left:auto;margin-right:auto}
+    .topbar{margin-bottom:28px;padding:7px 0 15px}
+    .hero{padding:32px;margin-bottom:24px}
+    .hero h1{max-width:900px;font-size:clamp(32px,3.6vw,52px);line-height:1.16;letter-spacing:-.035em}
+    .hero-copy{max-width:72ch;line-height:1.8;margin-top:14px}
+    .query-box{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px 18px;margin-top:24px;padding:18px 20px}
+    .query-box>label[for="queryInput"]{grid-column:1/-1;grid-row:1;padding:0;font-size:12px}
+    .query-box>input{grid-column:1/3;grid-row:2;min-height:44px;width:100%;padding:8px 0;font-size:17px;order:0}
+    .query-box>button{grid-column:3;grid-row:2;padding:12px 22px;min-height:44px}
+    .query-box>.query-field{grid-row:3;padding-top:12px!important;border-top:1px solid var(--line);gap:6px}
+    .query-field[for="querySelect"]{grid-column:1}
+    .query-field[for="answerSelect"]{grid-column:2/4}
+    .query-field select{min-height:30px;font-size:13px}
+    .controls{align-items:center;margin-bottom:16px}
+    #searchStatus{margin-top:0;margin-bottom:16px;line-height:1.7}
+    .journey{padding:22px;margin-bottom:24px}
+    .journey-head{flex-wrap:wrap;gap:12px 20px;align-items:center}
+    .journey-head>div:first-child{flex:1 1 300px;min-width:0}
+    .journey-status{max-width:100%;white-space:normal;line-height:1.6}
+    .journey-track{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+    .journey-step{min-width:0;padding:12px 10px}
+    .journey-step b,.journey-step small{overflow-wrap:anywhere}
+    .stats{gap:16px}
+    .stat{padding:20px;min-width:0}
+    .stat-value{margin:6px 0 4px;font-variant-numeric:tabular-nums}
+    .section-head{align-items:flex-start;flex-wrap:wrap;gap:12px 20px;margin-top:36px;margin-bottom:16px;scroll-margin-top:88px}
+    .section-head>div:first-child{min-width:0;flex:1 1 280px}
+    .section-head h2{line-height:1.45}
+    .section-head p{margin-top:5px;line-height:1.7}
+    .result-actions{justify-content:flex-end;max-width:100%}
+    .workspace,.analysis-grid,.ai-grid{gap:20px}
+    .panel-head{padding:20px 22px 0;align-items:flex-start;flex-wrap:wrap}
+    .panel-head>div{min-width:0}
+    .panel-kicker{margin-top:4px;line-height:1.6}
+    .detail,.evidence,.intent-panel,.chart,.answer,.api-status,.compare-panel,.followup-panel{padding:20px 22px}
+    .detail h3{line-height:1.5;overflow-wrap:anywhere}
+    .detail-text,.claim,.ai-output{line-height:1.8;overflow-wrap:anywhere}
+    .detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .detail-item{min-width:0;overflow-wrap:anywhere}
+    .papers{gap:16px}
+    .paper{display:flex;flex-direction:column;padding:20px}
+    .paper h3{min-height:3em;line-height:1.5;margin:10px 0 8px}
+    .paper-card-actions{flex-wrap:wrap;margin-top:auto;padding-top:14px}
+    .api-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .api-badge{min-width:0;padding:14px;overflow-wrap:anywhere}
+    .compare-head,.followup-head{flex-wrap:wrap}
+    .compare-item span{min-width:0}
+    .compare-item button{flex-shrink:0}
+    .foot{flex-wrap:wrap;line-height:1.8}
+    #queryForm,#paperDetail{scroll-margin-top:88px}
+    .modal-close{flex-shrink:0}
+    .settings-modal{max-height:88dvh}
+    .modal-content .profile-form .profile-options{grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:8px}
+    .modal-content .profile-form .profile-options label{min-width:0;align-items:flex-start;padding:8px;line-height:1.5}
+    .modal-content .profile-options input{flex-shrink:0;margin-top:3px}
+    @media(min-width:1041px) and (max-width:1280px){
+      .workspace,.analysis-grid,.ai-grid{grid-template-columns:minmax(0,1fr)}
+      .workspace>aside{position:static}
+      .journey-track{grid-template-columns:repeat(4,minmax(0,1fr))}
+      .journey-step::after{display:none}
+    }
+    @media(max-width:1040px){
+      .app-sidebar{padding:18px 24px}
+      .sidebar-nav{flex-wrap:wrap;overflow:visible;gap:6px}
+      .sidebar-nav .sidebar-link{width:auto;flex:1 1 150px}
+      .sidebar-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px}
+      .sidebar-foot .sidebar-link{width:auto}
+      .shell{padding:24px 28px 56px}
+      .topbar{margin-bottom:24px}
+      .journey-track{grid-template-columns:repeat(4,minmax(0,1fr))}
+    }
+    @media(max-width:700px){
+      .app-sidebar{padding:18px 16px}
+      .sidebar-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+      .sidebar-link{min-width:0;white-space:normal;line-height:1.5}
+      .shell{padding:18px 16px 40px}
+      .topbar{margin-bottom:18px}
+      .hero{padding:24px 20px}
+      .hero h1{font-size:clamp(28px,7.5vw,36px);line-height:1.25}
+      .hero-copy{font-size:14px;line-height:1.75}
+      .query-box{grid-template-columns:minmax(0,1fr);gap:12px;padding:16px;margin-top:20px}
+      .query-box>label[for="queryInput"],.query-box>input,.query-box>button,.query-box>.query-field{grid-column:1;grid-row:auto;order:0}
+      .query-box>input{font-size:16px;padding:8px 0}
+      .query-box>button{order:1;width:100%}
+      .journey{padding:18px}
+      .journey-head{display:flex}
+      .journey-status{margin-top:0}
+      .journey-track{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      .stat{padding:16px 14px}
+      .stat-value{font-size:26px}
+      .stat-note{line-height:1.6}
+      .section-head{margin-top:28px;scroll-margin-top:20px}
+      .result-actions{justify-content:flex-start}
+      .panel-head{padding:18px 18px 0}
+      .detail,.evidence,.intent-panel,.chart,.answer,.api-status,.compare-panel,.followup-panel{padding:18px}
+      .paper{padding:18px}
+      .paper h3{min-height:0}
+      .bar-row{grid-template-columns:88px minmax(0,1fr) 48px;gap:6px}
+      .bar-name{overflow-wrap:anywhere}
+      .pipeline{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      .step{min-width:0}
+      .settings-modal{max-height:94dvh}
+      #queryForm,#paperDetail{scroll-margin-top:20px}
+    }
 </style>
+<link rel="stylesheet" href="./visual-refresh.css">
 </head>
 <body>
 <aside class="app-sidebar" aria-label="ScholarLink workspace navigation">
@@ -157,11 +277,22 @@
   </nav>
   <div class="sidebar-spacer"></div>
   <div class="sidebar-foot">
-    <a class="sidebar-link" href="#profileSection"><span class="sidebar-icon">◉</span><span data-i18n="navProfile">研究画像</span></a>
-    <a class="sidebar-link" href="#apiInputPanel"><span class="sidebar-icon">⌘</span><span data-i18n="navApi">API 设置</span></a>
-    <div class="sidebar-user"><span class="user-avatar">ZL</span><span><b>Zichun Lin</b><small data-i18n="workspaceUser">研究工作区</small></span><span class="user-more">···</span></div>
+    <button class="sidebar-link" type="button" data-open-modal="profileModal"><span class="sidebar-icon">◉</span><span data-i18n="navProfile">研究画像</span></button>
+    <button class="sidebar-link" type="button" data-open-modal="apiModal"><span class="sidebar-icon">⌘</span><span data-i18n="navApi">API 设置</span></button>
   </div>
 </aside>
+<div class="modal-backdrop" id="profileModal" hidden aria-hidden="true">
+  <section class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <header class="modal-header"><div><div class="modal-eyebrow" data-i18n="settingsEyebrow">WORKSPACE SETTINGS</div><h2 id="profileModalTitle" data-i18n="profileTitle">研究画像</h2></div><button class="modal-close" type="button" data-close-modal="profileModal" aria-label="Close">×</button></header>
+    <div class="modal-content" id="profileModalContent"></div>
+  </section>
+</div>
+<div class="modal-backdrop" id="apiModal" hidden aria-hidden="true">
+  <section class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <header class="modal-header"><div><div class="modal-eyebrow" data-i18n="settingsEyebrow">WORKSPACE SETTINGS</div><h2 id="apiModalTitle" data-i18n="apiSettingsTitle">在线 API 设置</h2></div><button class="modal-close" type="button" data-close-modal="apiModal" aria-label="Close">×</button></header>
+    <div class="modal-content" id="apiModalContent"></div>
+  </section>
+</div>
 <main class="shell">
   <nav class="topbar" aria-label="ScholarLink header"><div class="brand"><span class="brand-mark">S</span><div>ScholarLink<small data-i18n="brandTag">Further research discovery demo</small></div></div><div class="topbar-right"><div class="status"><span class="status-dot" aria-hidden="true"></span><span id="statusText">正在加载实验快照</span></div><div class="lang-switch" role="group"><button id="langEn" type="button">EN</button><button id="langZh" class="active" type="button">中文</button></div></div></nav>
   <details class="profile-collapsible" id="profileSection">
@@ -216,6 +347,7 @@
 <script src="./research-topics.js"></script>
 <script src="./taxonomy.js"></script>
 <script src="./query-filter.js"></script>
+<script src="./graph-view.js"></script>
 <script>
 const customValue='__custom__';
 const paths={v3:'../results/dynamic_queries_v3.json',baseline:'../results/eval_baseline.json',rrf:'../results/eval_rrf.json',graphRank:'../results/eval_graph_rerank.json',quality:'../results/graph_quality.json',evaluation:'../results/evaluation_report.json',api:'../config/api.example.json',taxonomy:'../config/research_taxonomy.json'};
@@ -231,6 +363,8 @@ Object.assign(i18n.zh,{profileToggleOpen:'展开设置',profileToggleClose:'收�
 Object.assign(i18n.en,{profileToggleOpen:'Open settings',profileToggleClose:'Close settings',queryTopicLabel:'Quick topic',apiSettingsTitle:'Online API settings',deepseekApiKeyLabel:'DeepSeek API key',apiSettingsIntro:'Used in this page only; keys are never written to project files.',acemapApiTitle:'Acemap endpoint',acemapApiIntro:'Enter the scholarly search endpoint to retrieve live results for the research question.',deepseekApiTitle:'DeepSeek API',deepseekApiIntro:'Enter a chat/completions-compatible endpoint and key to generate an evidence-backed answer.',apiEndpointLabel:'Endpoint',apiKeyLabel:'API key (optional)',modelLabel:'Model',apiApply:'Apply and test',apiClear:'Clear key',answerOff:'Off',answerExtractive:'Evidence summary',answerAcemap:'Acemap API',answerLlm:'DeepSeek API',apiReadyMessage:'Configuration applied. You can start exploring.',apiRequesting:'Requesting API…',apiOutputTitle:'API output',apiNoOutput:'Choose an API and click “Apply and test”, or submit the research question above.',apiRequestFailed:'API request failed; local results are kept.'});
 Object.assign(i18n.zh,{navResearch:'研究工作台',navPapers:'论文结果',navGraph:'关系图谱',navTools:'AI 工具',navProfile:'研究画像',navApi:'API 设置',workspaceUser:'研究工作区'});
 Object.assign(i18n.en,{navResearch:'Research desk',navPapers:'Paper results',navGraph:'Evidence graph',navTools:'AI tools',navProfile:'Research profile',navApi:'API settings',workspaceUser:'Research workspace'});
+Object.assign(i18n.zh,{settingsEyebrow:'工作区设置'});
+Object.assign(i18n.en,{settingsEyebrow:'Workspace settings'});
 Object.assign(i18n.zh,{llmRerank:'LLM rerank top 16',llmReset:'Restore rule order',llmRerankLoading:'Reranking…',llmRerankReady:'LLM order applied',llmRerankFailed:'Rerank failed; rule order kept',llmRerankDisabled:'LLM unavailable',llmRerankEmpty:'No papers to rerank',llmRerankTip:'Send the current top-16 titles and abstracts to DeepSeek for reranking; rule order is kept on failure.',llmRuleRank:'Rule rank',llmOrderRank:'LLM rank',llmReason:'LLM reason'});
 Object.assign(i18n.zh,{aiToolsTitle:'论文分析工具',aiToolsIntro:'使用当前检索证据进行论文速读、对比和自然语言追问。',paperHoverHint:'悬浮查看摘要、关键词和作者',paperKeywords:'关键词',paperAuthors:'作者',paperInstitutions:'机构',paperCitations:'引用数',paperAbstract:'摘要',paperOpen:'打开论文',paperDigest:'DeepSeek 论文速读',paperDigestLoading:'正在生成论文速读…',paperDigestEmpty:'请先配置 DeepSeek API。',compareTitle:'论文对比',compareIntro:'选择 2–3 篇论文，让 DeepSeek 对比方法和贡献。',compareEmpty:'请在论文卡片中选择至少两篇论文。',compareRun:'生成对比',compareClear:'清空选择',compareLoading:'正在生成论文对比…',compareResult:'DeepSeek 对比结果',followupTitle:'自然语言追问',followupIntro:'围绕当前论文和图谱证据继续提问。',followupPlaceholder:'例如：哪篇论文最适合作为研究起点？',followupAsk:'询问 DeepSeek',followupLoading:'正在思考…',followupEmpty:'请输入问题。',followupUnavailable:'请先配置 DeepSeek API。',aiFailure:'请求失败，已保留本地证据。',compareSelected:'已选择',detailEvidence:'证据来源',detailKeywords:'关键词'});
 Object.assign(i18n.en,{aiToolsTitle:'Paper analysis tools',aiToolsIntro:'Use the current evidence for paper briefs, comparisons and follow-up questions.',paperHoverHint:'Hover to inspect the abstract, keywords and authors',paperKeywords:'Keywords',paperAuthors:'Authors',paperInstitutions:'Institutions',paperCitations:'Citations',paperAbstract:'Abstract',paperOpen:'Open paper',paperDigest:'DeepSeek paper brief',paperDigestLoading:'Generating paper brief…',paperDigestEmpty:'Configure the DeepSeek API first.',compareTitle:'Compare papers',compareIntro:'Select 2–3 papers and ask DeepSeek to compare their methods and contributions.',compareEmpty:'Select at least two papers from the paper cards.',compareRun:'Generate comparison',compareClear:'Clear selection',compareLoading:'Generating comparison…',compareResult:'DeepSeek comparison',followupTitle:'Natural-language follow-up',followupIntro:'Ask questions grounded in the current papers and graph evidence.',followupPlaceholder:'For example: Which paper is the best starting point?',followupAsk:'Ask DeepSeek',followupLoading:'Thinking…',followupEmpty:'Enter a question first.',followupUnavailable:'Configure the DeepSeek API first.',aiFailure:'Request failed; local evidence is kept.',compareSelected:'selected',detailEvidence:'Evidence sources',detailKeywords:'Keywords'});
@@ -383,7 +517,21 @@ async function requestLlmRerank(){
 function rankOf(dataset,q,item){const r=(state.searchResult?dataset?.searches[0]:row(dataset,q))?.results||[];const key=identity(item);const i=r.findIndex(x=>identity(x)===key);return i<0?'—':`#${i+1}`}
 function renderIntent(){const tags=[['主题',state.query||'\u2014'],['领域',state.profileFields.map(id=>interestLabel(id)).join(' · ')||(state.lang==='zh'?'跨学科检索':'Cross-disciplinary search')],['时间','近五年'],['目标','研究发现'],['偏好',state.profile==='none'?'未启用':activeInterests().map(x=>interestLabel(x.term)).join(' · ')||tr('profileEmpty')]];$('intentRow').innerHTML=tags.map(([a,b])=>`<div class="intent"><b>${a}</b><span>${esc(b)}</span></div>`).join('')}
 function relationName(v){return String(v||'related to').split('/').filter(Boolean).pop()}
-function renderGraph(){const svg=$('graph'),g=graphRow(),edges=(g.conceptnet?.edges||[]).slice(0,14),exp=g.expansions||[],papers=rankedResults().slice(0,4),labels=[];labels.push({label:g.query||state.query,type:'query'});exp.slice(0,5).forEach(x=>labels.push({label:x.term,type:'concept'}));papers.forEach(x=>labels.push({label:paperTitle(x),type:'paper'}));const w=Math.max(560,svg.clientWidth||650),h=Math.max(285,svg.clientHeight||370);svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML='';const cx=w/2,cy=h/2+4,nodes=labels.map((n,i)=>({...n,x:i===0?cx:cx+Math.cos((i-1)/Math.max(1,labels.length-1)*Math.PI*2-Math.PI/2)*Math.min(w*.37,h*.35),y:i===0?cy:cy+Math.sin((i-1)/Math.max(1,labels.length-1)*Math.PI*2-Math.PI/2)*Math.min(w*.35,h*.32)}));const addLine=(a,b,paper=false,rel='')=>{const line=document.createElementNS('http://www.w3.org/2000/svg','line');line.setAttribute('x1',a.x);line.setAttribute('y1',a.y);line.setAttribute('x2',b.x);line.setAttribute('y2',b.y);line.setAttribute('class','graph-edge'+(paper?' paper-link':''));svg.appendChild(line);if(rel){const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',(a.x+b.x)/2);t.setAttribute('y',(a.y+b.y)/2-4);t.setAttribute('text-anchor','middle');t.setAttribute('class','graph-relation');t.textContent=rel;svg.appendChild(t)}};edges.forEach(e=>{const a=nodes.find(n=>norm(n.label)===norm(e.subject)),b=nodes.find(n=>norm(n.label)===norm(e.object));if(a&&b)addLine(a,b,false,relationName(e.relation))});nodes.slice(1).forEach(n=>addLine(nodes[0],n,n.type==='paper',n.type==='paper'?'retrieves':''));nodes.forEach(n=>{const group=document.createElementNS('http://www.w3.org/2000/svg','g'),c=document.createElementNS('http://www.w3.org/2000/svg','circle'),t=document.createElementNS('http://www.w3.org/2000/svg','text');c.setAttribute('cx',n.x);c.setAttribute('cy',n.y);c.setAttribute('r',n.type==='query'?30:n.type==='paper'?23:19);c.setAttribute('fill',n.type==='query'?'#10233d':n.type==='paper'?'#f08a4b':'#2bb6c9');c.setAttribute('class','graph-node');c.addEventListener('click',()=>selectConcept(n.label));t.setAttribute('x',n.x);t.setAttribute('y',n.y+4);t.setAttribute('text-anchor','middle');t.setAttribute('class','graph-label');t.setAttribute('fill',n.type==='query'?'#fff':'#132238');t.textContent=n.label.length>22?n.label.slice(0,20)+'…':n.label;group.append(c,t);svg.appendChild(group)});selectConcept(state.activeConcept||g.query,true)}
+function renderGraph(){
+  const svg=$('graph'),g=graphRow();
+  renderNeighborhoodGraph({svg,query:g.query||state.query,expansions:g.expansions||[],
+    edges:(g.conceptnet?.edges||[]).slice(0,14),
+    papers:rankedResults().slice(0,4).map(item=>({title:paperTitle(item),source:item})),
+    activeLabel:state.activeConcept,lang:state.lang,
+    onSelect:(label,kind,item)=>{selectConcept(label);if(kind==='paper'&&item?.source)renderDetail(item.source)}
+  });
+  selectConcept(state.activeConcept||g.query,true);
+}
+let graphObservedWidth=0;
+new ResizeObserver(entries=>{
+  const width=Math.round(entries[0].contentRect.width);
+  if(width!==graphObservedWidth){graphObservedWidth=width;if(state.data.v3)renderGraph()}
+}).observe($('graph').parentElement);
 function selectConcept(label,silent=false){state.activeConcept=label;const g=graphRow(),edges=(g.conceptnet?.edges||[]).filter(e=>e.subject===label||e.object===label).slice(0,7);$('conceptTitle').textContent=label;$('conceptSummary').textContent=label===g.query?tr('original'):`${edges.length} ${tr('graphEdge')}`;$('conceptRelations').innerHTML=edges.length?edges.map(e=>`<span class="chip"><strong>${esc(relationName(e.relation))}</strong> ${esc(e.subject)} → ${esc(e.object)}</span>`).join(''):`<span class="chip">${esc(tr('noRelations'))}</span>`;if(!silent){activateJourney(6,false);renderGraph()}}
 function renderDetail(item){if(!item){$('paperDetail').innerHTML=`<div class="loading">${esc(tr('selectPaper'))}</div>`;return}const p=paperObj(item),c=item.score_components||{},authors=(p.authorships||[]).slice(0,3).map(a=>a.author?.display_name||a.author?.name||a.display_name||a.name).filter(Boolean).join(', ')||'—',topics=(p.topics||[]).slice(0,3).map(t=>t.display_name||t.name||t).join(', ')||'—',abstract=String(p.abstract||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,390),b=rankOf(rankerData('baseline'),state.query,item),g=rankOf(rankerData('graphRank'),state.query,item),llmRank=item.__llmRank?`#${item.__ruleRank} → #${item.__llmRank}`:'—',llmReason=item.__llmReason?`<p class="detail-text llm-reason"><b>${esc(tr('llmReason'))}</b> ${esc(item.__llmReason)}</p>`:'';$('paperDetail').innerHTML=`<h3>${esc(paperTitle(item))}</h3><div class="detail-meta">${esc(year(item))} · ${esc(p.primary_location?.source?.display_name||'Acemap result')}${p.doi?` · DOI ${esc(p.doi)}`:''}</div><div class="detail-grid"><div class="detail-item"><b>Authors</b><span>${esc(authors)}</span></div><div class="detail-item"><b>Topics</b><span>${esc(topics)}</span></div><div class="detail-item"><b>Baseline → Graph</b><span>${b} → ${g}</span></div><div class="detail-item"><b>${tr('llmRuleRank')} → ${tr('llmOrderRank')}</b><span>${llmRank}</span></div><div class="detail-item"><b>Open access</b><span>${p.open_access?.is_oa?'Yes':'—'}</span></div></div><p class="detail-text">${esc(abstract||tr('noAbstract'))}</p>${llmReason}<div class="score-line"><span>ScholarLink score</span><strong>${Number(item.__score||0).toFixed(3)}</strong></div><div class="meter"><i style="width:${Math.max(3,Math.min(100,Number(item.__score||0)*100))}%"></i></div><div class="component-list">${[['Acemap',c.acemap],['Graph',c.graph],['Text',c.text],['Freshness',c.freshness],['Personalization',item.__profile]].map(([n,v])=>`<div class="component"><span>${n}</span><div class="mini-meter"><i style="width:${Math.max(0,Math.min(100,Number(v||0)*100))}%"></i></div><b>${Number(v||0).toFixed(2)}</b></div>`).join('')}</div><div class="chips">${state.profile==='custom'?`<span class="chip purple">${state.lang==='zh'?'职业方向':'Occupation'} ${item.__roleMatch?'✓':'—'} · ${state.lang==='zh'?'研究偏好':'Interests'} ${item.__preferenceMatch?'✓':'—'}</span>`:''}${[...(item.__matches||[]).map(x=>interestLabel(x.term)),...(item.evidence?.matched_terms||[])].slice(0,8).map(x=>`<span class="chip">term · ${esc(x)}</span>`).join('')}${(item.evidence?.graph_paths||[]).slice(0,2).map(x=>`<span class="chip purple">path · ${esc((x.nodes||[]).join(' → '))}</span>`).join('')}</div>`}
 function renderPapers(){const ranked=rankedResults(),items=ranked.slice(0,state.visiblePapers);$('rankerBadge').textContent=state.ranker==='graph_rerank'?'Graph Rerank':state.ranker.toUpperCase();$('papers').innerHTML=items.length?items.map((item,i)=>{const delta=rankOf(rankerData('baseline'),state.query,item)==='—'?'':`${rankOf(rankerData('baseline'),state.query,item)} → #${i+1}`;const llm=item.__llmRank?`${tr('llmRuleRank')} #${item.__ruleRank} → ${tr('llmOrderRank')} #${item.__llmRank}`:'';const tags=[...(item.evidence?.matched_terms||[]),...(item.matches||[]).filter(x=>x.is_original).map(x=>x.term)].filter(Boolean).slice(0,3);return `<article class="paper ${state.activePaper===identity(item)?'selected':''}" data-key="${esc(identity(item))}" tabindex="0"><div class="paper-top"><span class="rank">#${i+1}</span><span>${esc(year(item))}</span></div><h3>${esc(paperTitle(item))}</h3><div class="paper-meta">${esc(paperObj(item).primary_location?.source?.display_name||'Indexed scholarly work')}</div><div class="paper-score"><div class="meter"><i style="width:${Math.max(3,Math.min(100,(Number(item.__score)||0)*100))}%"></i></div><strong>${Number(item.__score||0).toFixed(3)}</strong></div><div class="paper-tags">${tags.map(t=>`<span>${esc(t)}</span>`).join('')||'<span>evidence-backed</span>'}</div>${delta?`<div class="rank-delta">${esc(delta)}</div>`:''}${llm?`<div class="rank-delta llm-delta">${esc(llm)}</div>`:''}</article>`}).join(''):`<div class="loading">${esc(state.searchStatus==='loading'?(state.lang==='zh'?'正在检索论文…':'Searching for papers…'):tr('noEvidence'))}</div>`;document.querySelectorAll('.paper').forEach(n=>{n.addEventListener('click',()=>{state.activePaper=n.dataset.key;const item=rankedResults().find(x=>identity(x)===state.activePaper);activateJourney(5,false);renderPapers();renderDetail(item)});n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n.click()}})});if(ranked.length>items.length){const button=document.createElement('button');button.className='more-papers';button.textContent=tr('morePapers');button.addEventListener('click',()=>{state.visiblePapers+=8;renderPapers()});$('papers').append(button)}const first=ranked[0];if(!state.activePaper&&first)state.activePaper=identity(first);renderDetail(ranked.find(x=>identity(x)===state.activePaper)||first)}
@@ -397,9 +545,9 @@ function syncApiInputPanel(){
   const mode=state.answer,panel=$('apiInputPanel'),acemap=$('acemapApiFields'),deepseek=$('deepseekApiFields'),badge=$('apiModeBadge');
   if(!panel)return;
   const active=mode==='combined'||mode==='acemap'||mode==='llm';
-  panel.hidden=!active;
-  if(acemap)acemap.hidden=!active;
-  if(deepseek)deepseek.hidden=!active;
+  panel.hidden=false;
+  if(acemap)acemap.hidden=false;
+  if(deepseek)deepseek.hidden=false;
   if(badge)badge.textContent=active?'Acemap + DeepSeek':'API';
 }
 function setApiStatus(message,tone=''){const node=$('apiInputStatus');if(!node)return;node.textContent=message||'';node.className=tone?`chip ${tone}`:''}
@@ -539,7 +687,7 @@ function renderProfile(){
 }
 function renderEval(){const comp=state.data.evaluation?.comparison||{},metric=state.metric,rows=['rrf','graph_rerank'].map(k=>({name:k,value:comp[k]?.[metric]?.ranker||0,base:comp[k]?.[metric]?.baseline||0})),max=Math.max(1,...rows.map(x=>x.value));$('bars').innerHTML=rows.map(x=>`<div class="bar-row"><span class="bar-name">${x.name==='graph_rerank'?'Graph Rerank':'RRF'}</span><div class="bar-track"><div class="bar-fill" style="width:${x.value/max*100}%">${pct(x.value)}</div></div><span class="bar-value">Δ ${(x.value-x.base>=0?'+':'')}${(x.value-x.base).toFixed(3)}</span></div>`).join('')}
 const journeyCopy={en:['Enter a research question above.','The system breaks it into topic, field, time and goal.','ConceptNet expands related concepts and keeps relation evidence.','Acemap retrieves and deduplicates candidate papers.','Click a paper to see why its rank rises or falls.','Click a graph node to inspect papers, authors and paths.','Choose evidence summary or DeepSeek to generate cited claims.','Switch profiles to see recommendations change.'],zh:['\u4ece\u4e0a\u65b9\u8f93\u5165\u6846\u63d0\u51fa\u4e00\u4e2a\u7814\u7a76\u95ee\u9898\u3002','\u7cfb\u7edf\u628a\u95ee\u9898\u62c6\u6210\u4e3b\u9898\u3001\u9886\u57df\u3001\u65f6\u95f4\u548c\u7814\u7a76\u76ee\u6807\u3002','ConceptNet \u627e\u5230\u76f8\u5173\u6982\u5ff5\uff0c\u5e76\u4fdd\u7559\u5173\u7cfb\u8bc1\u636e\u3002','Acemap \u53ec\u56de\u5019\u9009\u8bba\u6587\uff0c\u518d\u8fdb\u884c\u53bb\u91cd\u3002','\u70b9\u51fb\u8bba\u6587\uff0c\u67e5\u770b\u5b83\u4e3a\u4ec0\u4e48\u6392\u540d\u4e0a\u5347\u6216\u4e0b\u964d\u3002','\u70b9\u51fb\u56fe\u8c31\u8282\u70b9\uff0c\u67e5\u770b\u8bba\u6587\u3001\u4f5c\u8005\u548c\u5173\u7cfb\u8def\u5f84\u3002','\u9009\u62e9\u8bc1\u636e\u6458\u8981\u6216 DeepSeek\uff0c\u751f\u6210\u5e26\u5f15\u7528\u7684\u603b\u7ed3\u3002','\u5207\u6362\u7814\u7a76\u753b\u50cf\uff0c\u89c2\u5bdf\u63a8\u8350\u987a\u5e8f\u5982\u4f55\u53d8\u5316\u3002']};
-function activateJourney(step,scroll=false){const value=Math.max(1,Math.min(8,Number(step)||1));document.querySelectorAll('.journey-step').forEach(node=>{const n=Number(node.dataset.step);node.classList.toggle('active',n===value);node.classList.toggle('done',n<value)});$('journeyStatus').textContent=`${String(value).padStart(2,'0')} / 08 \u00b7 ${journeyCopy[state.lang][value-1]}`;$('journeyHint').textContent=value===1?tr('journeyHintStart'):journeyCopy[state.lang][value-1];const node=document.querySelector(`.journey-step[data-step="${value}"]`),targetId=node?.dataset.target,target=targetId&&$(targetId);if(scroll&&target)target.scrollIntoView({behavior:'smooth',block:'start'})}
+function activateJourney(step,scroll=false){const value=Math.max(1,Math.min(8,Number(step)||1));document.querySelectorAll('.journey-step').forEach(node=>{const n=Number(node.dataset.step);node.classList.toggle('active',n===value);node.classList.toggle('done',n<value)});$('journeyStatus').textContent=`${String(value).padStart(2,'0')} / 08 \u00b7 ${journeyCopy[state.lang][value-1]}`;$('journeyHint').textContent=value===1?tr('journeyHintStart'):journeyCopy[state.lang][value-1];const node=document.querySelector(`.journey-step[data-step="${value}"]`),targetId=node?.dataset.target,target=targetId&&$(targetId);if(scroll&&targetId==='profileSection'){openSettingsModal('profileModal')}else if(scroll&&target)target.scrollIntoView({behavior:'smooth',block:'start'})}
 function bindJourney(){document.querySelectorAll('.journey-step').forEach(node=>node.addEventListener('click',()=>activateJourney(node.dataset.step,true)));activateJourney(1,false)}
 function renderSearchStatus(){
   const zh=state.lang==='zh',term=state.searchResult?.search_term;
@@ -665,6 +813,20 @@ for(const [id,lang] of [['langEn','en'],['langZh','zh']])$(id).addEventListener(
   applyLanguage();
 });
 $('profileSection').addEventListener('toggle',syncProfileToggle);
+function moveSettingsIntoModals(){
+  const profile=$('profileSection'),api=$('apiInputPanel');
+  $('profileModalContent')?.append(profile);
+  $('apiModalContent')?.append(api);
+  if(profile)profile.open=true;
+  if(api)api.hidden=false;
+}
+function closeSettingsModal(id){const modal=$(id);if(!modal)return;modal.hidden=true;modal.setAttribute('aria-hidden','true');document.body.classList.remove('modal-open')}
+function openSettingsModal(id){const modal=$(id);if(!modal)return;document.querySelectorAll('.modal-backdrop').forEach(node=>{node.hidden=true;node.setAttribute('aria-hidden','true')});modal.hidden=false;modal.setAttribute('aria-hidden','false');document.body.classList.add('modal-open');if(id==='profileModal')$('profileSection').open=true;modal.querySelector('.modal-close')?.focus()}
+moveSettingsIntoModals();
+document.querySelectorAll('[data-open-modal]').forEach(button=>button.addEventListener('click',()=>openSettingsModal(button.dataset.openModal)));
+document.querySelectorAll('[data-close-modal]').forEach(button=>button.addEventListener('click',()=>closeSettingsModal(button.dataset.closeModal)));
+document.querySelectorAll('.modal-backdrop').forEach(modal=>modal.addEventListener('click',event=>{if(event.target===modal)closeSettingsModal(modal.id)}));
+document.addEventListener('keydown',event=>{if(event.key==='Escape')document.querySelectorAll('.modal-backdrop:not([hidden])').forEach(modal=>closeSettingsModal(modal.id))});
 bindQueryForm();load();
 function compactRagRow(row){return {...row,results:(row.results||[]).slice(0,16),conceptnet:row.conceptnet?{...row.conceptnet,edges:(row.conceptnet.edges||[]).slice(0,24)}:row.conceptnet}}
 async function refreshRemoteAnswer(){

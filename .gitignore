@@ -38,3 +38,9 @@ Thumbs.db
 
 /data/conceptnet_cache
 /data/acemap_cache/
+
+# Rebuildable LaTeX compiler files (keep source, figures, PDF and ZIP)
+/paper/*.aux
+/paper/*.log
+/paper/*.out
+/paper/*.synctex.gz

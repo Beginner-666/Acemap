@@ -90,7 +90,7 @@ Meta-path 使用 `/r/IsA` 接 `/r/RelatedTo` 的关系序列，改变了候选�
 
 默认权重 0.2 未改变本例目标名次；提高权重后，画像分数能够改变顺序。$\alpha=1$ 完全依赖画像，可能产生同分，不能据此认定它是最佳参数。
 
-这组敏感性实验未评估真实用户满意度或网页职业兴趣规则。`results/profile.json` 和 `results/personalized.json` 是未授权、空历史的协议示例，不是本实验的有效画像输入。
+这组敏感性实验未评估真实用户满意度或网页职业兴趣规则。实验使用的合成历史、画像特征和各权重下的结果保存在 `ablation_report.json` 的 `stage5_profile_ablation` 字段中；未启用个性化的空历史示例已清理。
 
 ## 7. 复现入口
 
@@ -139,7 +139,7 @@ python .\acemap_search.py personalize --results .\results\dynamic_queries_v3.jso
 
 仓库没有一条命令自动重建完整的 `ablation_report.json`；以上是各模块的复现入口。阶段三依赖原快照，阶段五依赖原合成历史，缺少输入时不能保证重现历史表格。
 
-[build_qrels.py](../scripts/build_qrels.py) 生成规则辅助标注草稿，[evaluation_candidates.py](../scripts/evaluation_candidates.py) 导出人工复核候选，两者不能替代人工标注。[generate_paper_figures.py](../paper/generate_paper_figures.py) 从冻结消融 JSON 绘图，依赖 Matplotlib 和 NumPy。
+[build_qrels.py](../scripts/build_qrels.py) 生成规则辅助标注草稿，[evaluation_candidates.py](../scripts/evaluation_candidates.py) 导出人工复核候选，两者不能替代人工标注。[plot_ablation.py](../scripts/plot_ablation.py) 从冻结消融 JSON 生成论文使用的 PDF 图表，依赖 Matplotlib 和 NumPy。
 
 ## 8. 验证范围
 

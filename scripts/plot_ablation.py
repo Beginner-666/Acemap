@@ -6,7 +6,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results" / "ablation_report.json"
-OUT = Path(__file__).resolve().parent / "figures"
+OUT = ROOT / "paper" / "figures"
 OUT.mkdir(exist_ok=True)
 data = json.loads(RESULTS.read_text(encoding="utf-8"))
 
@@ -111,5 +111,4 @@ for i, value in enumerate(claims):
     ax.text(i, value + 0.25, str(value), ha="center", va="bottom", fontsize=7)
 
 fig.savefig(OUT / "ablation_overview.pdf", bbox_inches="tight")
-fig.savefig(OUT / "ablation_overview.png", dpi=300, bbox_inches="tight")
 print(OUT / "ablation_overview.pdf")

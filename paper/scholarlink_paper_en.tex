@@ -21,7 +21,10 @@
 \usetikzlibrary{arrows.meta}
 \definecolor{slblue}{HTML}{173950}
 \definecolor{slteal}{HTML}{08766E}
-\hypersetup{pdftitle={ScholarLink: Personalized Scholarly Search and Retrieval-Augmented Question Answering via Knowledge Graph Curation and Mining}}
+\hypersetup{
+  pdftitle={ScholarLink: Personalized Scholarly Search and Retrieval-Augmented Question Answering via Knowledge Graph Curation and Mining},
+  pdfsubject={ScholarLink research prototype: scholarly retrieval, knowledge graphs, and personalization}
+}
 \urlstyle{same}
 \setlength{\emergencystretch}{2em}
 \icmltitlerunning{ScholarLink: Personalized Scholarly Search and Question Answering}
@@ -42,7 +45,7 @@
 
 \begin{abstract}
 
-ScholarLink extends Acemap's scholarly search with one-hop query expansion from ConceptNet. It retrieves papers for the original query and its expansion terms, merges duplicate records, and preserves which terms retrieved each paper. In three frozen demonstration queries with a limit of ten papers per request, the number of unique candidates grew from 10 to 40 for both \emph{robotics} and \emph{artificial intelligence}. The \emph{embodied ai} query retained ten candidates because no expansion term was selected. In a separate evaluation of 40 fixed queries using rule-assisted relevance judgments, Graph Rerank achieved an nDCG@10 of 0.8879 compared with 0.8626 for the Acemap-order baseline. The web prototype combines cross-disciplinary profiles with question relevance screening, and offers optional DeepSeek reranking, summaries, paper comparison, and follow-up questions. The offline experiments measure retrieval ranking and component behavior. The effect of the web profile on users' reading decisions remains to be evaluated.
+ScholarLink extends Acemap's scholarly search with one-hop query expansion from ConceptNet. It retrieves papers for the original query and its expansion terms, merges duplicate records, and preserves which terms retrieved each paper. In three frozen demonstration queries with a limit of ten papers per request, the number of unique candidates grew from 10 to 40 for both \emph{robotics} and \emph{artificial intelligence}. The \emph{embodied ai} query retained ten candidates because no expansion term was selected. In a separate evaluation of 40 fixed queries using rule-assisted relevance judgments, Graph Rerank achieved an nDCG@10 of 0.8879 compared with 0.8626 for the Acemap-order baseline. The web prototype combines cross-disciplinary profiles with question relevance screening, and offers optional DeepSeek reranking, summaries, paper comparison, and follow-up questions. The offline experiments measure retrieval ranking and component behavior. The effect of the web profile on users' reading decisions remains to be evaluated. Code and experimental artifacts are available at \url{https://github.com/Beginner-666/Acemap}.
 
 \end{abstract}
 
@@ -94,20 +97,20 @@ The basic implementation supports weighted reciprocal rank fusion (RRF) \citep{r
 \centering
 \resizebox{\linewidth}{!}{\begin{tikzpicture}[
  font=\small,
- box/.style={draw=slblue!55,fill=slblue!5,rounded corners=2pt,text width=24mm,minimum height=9mm,align=center},
+ box/.style={draw=slblue!55,fill=slblue!5,rounded corners=2pt,text width=20mm,minimum height=9mm,align=center},
  flow/.style={-{Stealth[length=2mm]},semithick,draw=slblue}
 ]
 \node[box] (q) at (0,0) {Original query};
-\node[box] (base) at (3.3,0.85) {Acemap\\original list};
-\node[box] (cn) at (3.3,-0.85) {ConceptNet\\one-hop expansion};
-\node[box] (extra) at (6.5,-0.85) {Acemap\\expansion lists};
-\node[box,draw=slteal,fill=slteal!12] (merge) at (9.7,0) {Merge and\\deduplicate};
-\node[box] (rrf) at (12.9,0) {Weighted RRF};
+\node[box] (base) at (2.8,0) {Acemap\\original list};
+\node[box] (cn) at (0,-1.6) {ConceptNet\\one-hop expansion};
+\node[box] (extra) at (2.8,-1.6) {Acemap\\expansion lists};
+\node[box,draw=slteal,fill=slteal!12] (merge) at (5.6,0) {Merge and\\deduplicate};
+\node[box] (rrf) at (5.6,-1.6) {Weighted RRF};
 \draw[flow] (q) -- (base);
 \draw[flow] (q) -- (cn);
 \draw[flow] (cn) -- (extra);
-\draw[flow] (base) -| (merge.north);
-\draw[flow] (extra) -| (merge.south);
+\draw[flow] (base) -- (merge);
+\draw[flow] (extra.north east) -- (merge.south west);
 \draw[flow] (merge) -- (rrf);
 \end{tikzpicture}}
 \caption{Basic search workflow. The original query keeps its own list. Expansion terms come from the one-hop ConceptNet neighborhood.}
@@ -136,12 +139,12 @@ The first two queries each use one original list and three expansion lists, with
 
 Figure~\ref{fig:system-architecture} places the extensions within the full search workflow.
 
-\begin{figure}[htbp]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{scholarlink_architecture.png}
+\includegraphics[width=\textwidth]{scholarlink_architecture.png}
 \caption{ScholarLink system architecture. Acemap supplies the main search candidates. OpenAlex supports optional metadata enrichment and profile matching. The question relevance filter controls which papers enter profile-based reranking. Local graph mining supports analysis of expansion and ranking evidence.}
 \label{fig:system-architecture}
-\end{figure}
+\end{figure*}
 
 \subsection{Query understanding and graph reranking}
 
@@ -187,7 +190,7 @@ All ablations reuse the frozen pipeline outputs and the same 40-query evaluation
 \subsection{Ranking methods}
 
 \begin{table}[t]
-\centering\scriptsize
+\centering\footnotesize
 \setlength{\tabcolsep}{2.5pt}
 \caption{Ranker comparison on 40 fixed queries.}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r r r@{}}
@@ -214,7 +217,7 @@ The local snapshot contained 33 edges and 27 nodes, with \emph{robotics} and \em
 \subsection{RAG evidence and fallback}
 
 \begin{table}[t]
-\centering\scriptsize
+\centering\footnotesize
 \caption{Evidence configurations and fallback behavior.}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r r >{\raggedright\arraybackslash}X@{}}
 \toprule
@@ -285,10 +288,6 @@ For the broad query \emph{large language models}, a physician with an interest i
 
 On the three frozen demonstration queries, ConceptNet added candidates for both queries with usable expansions, while the third retained its original results. In a separate 40-query study, Graph Rerank achieved the highest nDCG@10 and Recall@10 among the three rankers under the available judgments. Cleaning changed some expansion terms and produced little change on the common successful subset. The synthetic history experiment confirmed that changing the history weight can alter rank. The demonstrator now uses question screening before profile ranking and supports optional reading assistance through DeepSeek. Human review of the relevance judgments and separate tests of the web profile, screening loss, and answer quality remain open.
 
-\section*{Data and implementation}
-
-The implementation follows repository snapshot \href{https://github.com/Beginner-666/Acemap/commit/6b6b85b}{6b6b85b}. The \href{https://github.com/Beginner-666/Acemap/blob/6b6b85b/results/dynamic_queries.json}{frozen search results} provide the demonstration counts. The \href{https://github.com/Beginner-666/Acemap/blob/6b6b85b/docs/ablation_experiments.md}{ablation report} and \href{https://github.com/Beginner-666/Acemap/blob/6b6b85b/results/ablation_report.json}{result JSON} contain the experimental data. The composite ablation figure is generated by \texttt{paper/generate\_paper\_figures.py} from that JSON. The repository also documents the API paths and web interface.
-
 \begin{thebibliography}{9}
 \bibitem[Cormack et~al.(2009)Cormack, Clarke, and B{\"u}ttcher]{rrf} Cormack, G. V., Clarke, C. L. A., and B{\"u}ttcher, S. \emph{Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods}. SIGIR, 2009. \href{https://doi.org/10.1145/1571941.1572114}{DOI: 10.1145/1571941.1572114}.
 \bibitem[Lewis et~al.(2020)]{rag} Lewis, P., et al. \emph{Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks}. NeurIPS, 2020. \href{https://arxiv.org/abs/2005.11401}{arXiv:2005.11401}.
@@ -297,13 +296,4 @@ The implementation follows repository snapshot \href{https://github.com/Beginner
 \bibitem[Speer et~al.(2017)Speer, Chin, and Havasi]{conceptnet} Speer, R., Chin, J., and Havasi, C. \emph{ConceptNet 5.5: An Open Multilingual Graph of General Knowledge}. AAAI, 2017. \href{https://arxiv.org/abs/1612.03975}{arXiv:1612.03975}.
 \end{thebibliography}
 
-\par\medskip
-\noindent\begin{minipage}[c]{0.72\linewidth}
-\small\textbf{Code availability}\\[2pt]
-\scriptsize\url{https://github.com/Beginner-666/Acemap}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.23\linewidth}
-\centering
-\href{https://github.com/Beginner-666/Acemap}{\includegraphics[width=18mm]{github_qr.png}}
-\end{minipage}
 \end{document}

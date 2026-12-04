@@ -67,7 +67,7 @@ python -m src search --queries ./config/dynamic_queries.txt `
   --cache-only --output ./tmp/base_results.json
 ```
 
-原始语料、SQLite 和 ConceptNet 缓存未随仓库发布，首次使用需准备。Acemap 缓存目录虽然被忽略规则覆盖，仓库仍保留了部分已跟踪的响应。重算结果建议写入 `tmp/`，避免覆盖 `results/` 中的实验快照。
+原始语料、SQLite、Acemap 和 ConceptNet 缓存均保留在本地并由 Git 忽略。新克隆仓库如需离线重跑检索，须另行准备索引及对应缓存；仅查看已提交的结果无需准备这些数据。重算结果建议写入 `tmp/`，避免覆盖 `results/` 中的实验快照。
 
 ## 5. 输出与索引约定
 

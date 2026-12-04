@@ -6,6 +6,8 @@
 
 # Downloaded corpus and rebuildable local database
 /data/raw/
+/data/conceptnet_cache/
+/data/acemap_cache/
 *.sqlite
 *.sqlite-*
 *.sqlite3
@@ -21,6 +23,13 @@ venv/
 .env.*
 !.env.example
 config/api.local.json
+/config/history.json
+/config/*.local.json
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 .vscode/
 .idea/
 .DS_Store
@@ -28,18 +37,36 @@ Thumbs.db
 
 # Temporary files and ad-hoc search outputs
 /tmp*/
+/.playwright-cli/
+*.tmp
+*.bak
 /results/new_search.json
 /results/search_results.json
 /results/replay.json
-/results/dynamic_queries_replay.json
-/results/dynamic_queries_v3_replay.json
+/results/*_replay.json
 /results/dynamic_validation.md
+/results/dynamic_verification*.json
+/results/migrations/
+/results/profile.json
+/results/personalized.json
+/results/evaluation_candidates.json
 
-/data/conceptnet_cache
-/data/acemap_cache/
-
-# Rebuildable LaTeX compiler files (keep source, figures, PDF and ZIP)
+# LaTeX build artifacts and source archives (keep source, figures and PDF)
 /paper/*.aux
 /paper/*.log
 /paper/*.out
 /paper/*.synctex.gz
+/paper/*.fls
+/paper/*.fdb_latexmk
+/paper/*.toc
+/paper/*.lof
+/paper/*.lot
+/paper/*.blg
+/paper/*.bcf
+/paper/*.run.xml
+/paper/*.nav
+/paper/*.snm
+/paper/*.vrb
+/paper/*.xdv
+/paper/*.zip
+/poster/*.zip

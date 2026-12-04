@@ -3,7 +3,7 @@
 The loaders are intentionally strict: an evaluation run must fail explicitly
 when a query set, qrels file, result document, or ranker name is inconsistent.
 Metrics are computed only from the supplied qrels; unjudged documents count as
-grade 0 and are reported separately.  See docs/interface_protocol.md §9.
+grade 0 and are reported separately.  See docs/ablation_experiments.md section 1.
 """
 
 from __future__ import annotations

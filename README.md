@@ -89,16 +89,17 @@ git clone https://github.com/Beginner-666/Acemap.git
 cd Acemap
 ```
 
-## 5. 离线结果校验
+## 5. 离线评估与消融实验
 
-仓库中的正式结果是冻结快照。验证脚本不会请求 ConceptNet、Acemap 或 LLM，也不会修改正式结果：
+仓库中的正式结果是冻结快照。以下命令读取三个排序器的结果和固定 qrels，重新计算评估指标，不请求 ConceptNet、Acemap 或 LLM。输出写到临时目录：
 
 ```powershell
-python -B verify_results.py
-python -B -m unittest discover -s tests -v
+python -B -m src evaluate --output ./tmp/evaluation_report.json
 ```
 
-验证内容包括输出协议、查询覆盖、图谱证据、去重、失败回退、排序器、RAG、画像和图清洗规则。完整重放需要相应的 ConceptNet 缓存；当前克隆缺少这些缓存时，`verify_results.py` 和 v3 字节一致性重放测试会报缺失快照，需在本地补齐重放数据。`results/*_replay.json` 属于临时重放文件，不纳入版本控制。
+评估保留结果协议校验、查询集与 qrels 一致性检查，并计算 Precision、Recall、nDCG 和 MRR。五阶段消融的设置、结果与复现命令见 [`docs/ablation_experiments.md`](docs/ablation_experiments.md)。
+
+`scripts/build_qrels.py` 和 `scripts/evaluation_candidates.py` 用于准备评估标注；`paper/generate_paper_figures.py` 用于绘制消融结果，依赖 Matplotlib 和 NumPy。测试套件、独立回放测试入口及一次性缓存迁移脚本已移除。`src/verification.py` 中供评估与多跳扩展使用的数据校验函数继续保留。
 
 ## 6. 从原始数据重建本地索引
 
@@ -180,7 +181,7 @@ POST /api/rerank
 POST /api/rag
 ```
 
-浏览器只访问本地网关，第三方密钥留在 Python 进程中。完整接口和数据流见 [`docs/online_and_data_pipeline.md`](docs/online_and_data_pipeline.md)。
+使用后端网关时，第三方密钥留在 Python 进程中；页面也支持用户临时输入密钥直连。两种路径的配置和校验差异见 [API 与个性化拓展](docs/further_function.md)。
 
 ### Acemap 论文搜索接入
 
@@ -213,7 +214,7 @@ Accept: application/json
 - 在“自然语言追问”中直接提问，例如“哪篇论文最适合作为研究起点？”。回答只使用当前 Top-K 论文和图谱证据，并显示引用标识。
 - 页面默认使用 `Acemap + DeepSeek` 联合流程：Acemap 召回论文，DeepSeek 基于同一批论文和图谱证据生成回答。设置区域会同时包含两组接口配置，可以一次填写并点击“应用并测试”；没有配置时自动回退到本地搜索和证据摘要。
 
-推荐演示顺序是：输入一个自然语言研究问题 → 查看查询理解和概念扩展 → 悬浮或点击论文查看证据 → 选择 2–3 篇论文进行对比 → 在追问框继续提问 → 切换研究画像观察排序变化。完整的页面交互、API 回退逻辑和常见问题见 [`docs/demo_features.md`](docs/demo_features.md)。
+推荐演示顺序是：输入一个自然语言研究问题 → 查看查询理解和概念扩展 → 悬浮或点击论文查看证据 → 选择 2–3 篇论文进行对比 → 在追问框继续提问 → 切换研究画像观察排序变化。页面操作、API 回退和问题排查见 [API 与个性化拓展](docs/further_function.md)。
 
 例如选择“安全工程师”和“大语言模型”，再查询“大语言模型”，后端会查询 `large language models` 及 `large language models security`。页面优先提升同时匹配大模型和安全方向的论文；标题明确讨论安全的证据强于摘要中顺带提及安全。
 
@@ -291,10 +292,12 @@ Acemap/
 ├─ data/*sqlite                 本地可重建索引（被 gitignore 忽略）
 ├─ data/*cache                  论文/图谱请求缓存（被 gitignore 忽略）
 ├─ results/                     冻结结果和质量报告
-├─ demo/          双语可视化页面
-├─ docs/                       协议、实现和数据处理文档
-├─ tests/                       回归测试
-└─ verify_results.py            离线结果校验入口
+├─ demo/                        双语可视化页面
+├─ docs/                        协议、实现和数据处理文档
+├─ scripts/                     评估标注准备与学科分类更新
+├─ paper/                       论文材料与消融图表生成
+├─ poster/                      海报材料
+└─ acemap_search.py             命令行兼容入口
 ```
 
 ## 12. 数据、许可和当前限制
@@ -308,9 +311,7 @@ ConceptNet assertions 来自官方公开数据，边的来源和许可信息随�
 ## 13. 相关文档
 
 - [`docs/objective.md`](docs/objective.md)：原始任务目标
-- [`docs/followup_implementation.md`](docs/followup_implementation.md)：五个阶段的实现路线
-- [`docs/further_implementation.md`](docs/further_implementation.md)：`further` 分支方案、API 开关和可视化链路
-- [`docs/interface_protocol.md`](docs/interface_protocol.md)：输出协议和版本约束
-- [`docs/online_and_data_pipeline.md`](docs/online_and_data_pipeline.md)：在线 API 与完整数据处理
-- [`docs/demo_features.md`](docs/demo_features.md)：可视化 demo、论文交互和 DeepSeek 功能说明
-- [`docs/project_overview_and_extensions.md`](docs/project_overview_and_extensions.md)：项目介绍和拓展点
+- [基础实现](docs/base_implementation.md)：数据、概念扩展、RRF、运行方式与输出约定
+- [五阶段拓展](docs/extensions.md)：检索重排、图谱清洗、图算法、RAG 和历史画像
+- [API 与个性化拓展](docs/further_function.md)：接口配置、网页画像、DeepSeek 功能与 Demo 操作
+- [消融实验](docs/ablation_experiments.md)：指标含义、五组实验结果、复现入口和限制

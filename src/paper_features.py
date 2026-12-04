@@ -1,7 +1,7 @@
 """Read-only, fault-tolerant paper feature extraction.
 
 The raw Acemap record is preserved in search output; this module only creates
-a stable view for ranking and evidence.  See docs/interface_protocol.md §8.
+a stable view for ranking and evidence.  See docs/base_implementation.md section 6.
 """
 
 from __future__ import annotations

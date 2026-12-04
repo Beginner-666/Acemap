@@ -1,8 +1,31 @@
-# ScholarLink 阶段一至五消融实验报告
+# 消融实验
 
-本报告使用当前 `further` 分支 pipeline 生成，原始数据保存在 [`results/ablation_report.json`](../results/ablation_report.json)。固定评估使用 40 条查询和仓库 qrels；qrels 为规则辅助草稿，仍需人工复核。
+实验数据见 [ablation_report.json](../results/ablation_report.json)，排序器逐查询指标见 [evaluation_report.json](../results/evaluation_report.json)。五组实验分别比较排序器、图谱清洗、图算法、RAG 证据配置和历史画像权重。
 
-## 阶段一：排序器
+## 1. 设置与指标
+
+排序评估使用 [evaluation_queries.json](../config/evaluation_queries.json) 中的 40 条固定查询，以及 [qrels.json](../config/qrels.json) 中的相关性标注。qrels 是规则辅助草稿，仍需人工复核，不能视为独立人工金标准。
+
+相关性等级为 0 至 3。Precision、Recall 和 MRR 默认将等级不低于 1 的论文视为相关，nDCG 使用完整分级。各指标先按查询计算，再取平均。
+
+| 指标 | 含义 | 注意事项 |
+| --- | --- | --- |
+| Precision@K | 前 K 个位置中相关论文数除以 K | 结果不足 K 篇时，分母仍为 K |
+| Recall@K | 前 K 篇中相关论文数除以该查询 qrels 中全部相关论文数 | 衡量已标注集合的覆盖，不是整个 Acemap 的覆盖 |
+| nDCG@K | 分级相关性按名次折扣，再相对理想排序归一化 | 高等级论文越靠前，分数通常越高 |
+| MRR@K | 第一篇相关论文名次的倒数；前 K 篇无相关结果时为 0 | 只反映首篇相关论文的位置 |
+| unjudged@K | 前 K 篇中没有标注的论文数量 | 汇总后是平均数量，不是比例 |
+
+nDCG 的计算为：
+
+$$
+\mathrm{DCG@K}=\sum_{i=1}^{K}\frac{2^{g_i}-1}{\log_2(i+1)},\qquad
+\mathrm{nDCG@K}=\frac{\mathrm{DCG@K}}{\mathrm{IDCG@K}}.
+$$
+
+理想排序由该查询全部 qrels 等级降序生成。未标注论文按 0 处理，另外计入 `unjudged`。实现见 [evaluation.py](../src/evaluation.py)，K 值和阈值见 [evaluation.json](../config/evaluation.json)。
+
+## 2. 阶段一：排序器
 
 | 排序器 | nDCG@10 | Recall@10 | nDCG@5 | Recall@5 |
 | --- | ---: | ---: | ---: | ---: |
@@ -10,33 +33,68 @@
 | RRF | 0.8576 | 0.3499 | 0.8264 | 0.1737 |
 | Graph Rerank | 0.8879 | 0.3606 | 0.8670 | 0.1870 |
 
-Graph Rerank 相对 Baseline 的 nDCG@10 提升 0.0253，Recall@10 提升 0.0078；RRF 在该 qrels 上略低于 Baseline。该结论只适用于当前规则辅助 qrels。
+Graph Rerank 相对 Baseline 的 nDCG@10 增加 0.0253，相对提升约 2.93%；Recall@10 增加 0.0078，相对提升约 2.21%。RRF 略低于 Baseline，扩大候选集合并未自动改善排序。
 
-## 阶段二：原始图与 clean-v1
+三个排序器的 MRR@10 均为 1，说明各查询首篇论文都达到当前二值阈值，不能据此认定整体质量相同。前 10 篇平均未标注数均为 0。Precision@10 分别为 0.9625、0.9575 和 0.9825。
+
+这组比较同时改变查询理解、扩展筛选、候选集合和排序规则，并非只改变一个计分项，不能把提升全部归因于某个图特征。
+
+## 3. 阶段二：图谱清洗
 
 原始图 `g-82e3382c2a25fee7` 与 clean-v1 `g-5d13ee8117eae85f` 在 40 条查询上分别成功 40 和 39 条；清洗图有 1 条 `partial`，因此只在 39 条共同成功查询上计算指标。清洗图改变了 5 条查询的扩展词集合。共同成功查询上，clean-v1 相对原始图的 nDCG@10 变化 -0.0009，Recall@10 变化 0.0000。
 
-这组结果说明清洗规则会改变候选概念，但当前离线 Acemap 缓存不足以覆盖所有新扩展词，不能把这次数字当作完整清洗图结论。
+| 图版本 | nDCG@10 | Recall@10 |
+| --- | ---: | ---: |
+| 原始图 | 0.8851 | 0.3582 |
+| clean-v1 | 0.8841 | 0.3582 |
 
-## 阶段三：图算法
+此处与阶段一的查询数量不同，不能直接比较两张表的绝对值。本次结果没有显示清洗带来的检索收益；完整对照还需补齐两个图版本的论文缓存。清洗规则与规模见 [第二阶段实现](extensions.md#2-知识图谱清洗与扩充)。
 
-在同一个 33 边局部快照、种子 `robotics` 和 `artificial intelligence` 上比较 PageRank、加权路径、Common Neighbors、Adamic-Adar、community 和 meta-path。PageRank 与 weighted path 的 Top-10 完全重合；前五种局部算法大多重合 9–10 个词，meta-path 因关系序列约束重合 7 个词。阶段三适合比较解释路径和候选稳定性，当前没有人工相关性标签，未报告检索质量提升。
+## 4. 阶段三：图算法
 
-## 阶段四：RAG
+六种算法使用同一份 27 个节点、33 条边的局部快照，种子为 `robotics` 和 `artificial intelligence`，比较前 10 个候选的交集数量：
 
-完整图谱事实 + 论文上下文产生 10 条带引用声明，`grounded=true`。只保留论文产生 6 条声明，只保留图事实产生 5 条声明；两类证据都关闭时仍残留 1 条图事实，这是当前 `max_facts=0` 边界 bug。非法生成器引用上下文外来源时正确回退为 `extractive_fallback`，并保留 10 条可验证引用。
+| 算法对比 | 交集数量 |
+| --- | ---: |
+| PageRank / weighted_path | 10 |
+| PageRank / Common Neighbors | 9 |
+| PageRank / Meta-path | 7 |
+| Common Neighbors / Adamic-Adar | 10 |
+| Common Neighbors / community | 10 |
 
-## 阶段五：个性化
+Meta-path 使用 `/r/IsA` 接 `/r/RelatedTo` 的关系序列，改变了候选范围。集合交集相同不意味着顺序相同。实验没有人工概念相关性标签，也没有把六种算法分别接入检索后比较 nDCG。
 
-使用一条明确授权的合成历史记录构建画像，测试 `alpha=0, 0.2, 0.5, 1.0`。目标论文的排名从 13 位在 alpha=0.2 时保持 13 位、alpha=0.5 时升至 12 位、alpha=1.0 时升至 3 位；这证明画像分量能够改变顺序，但不代表真实用户效果。
+## 5. 阶段四：RAG 证据
 
-## 正确性检查和限制
+| 实验配置 | 实际图谱事实数 | 论文数 | 陈述数 | 引用数 |
+| --- | ---: | ---: | ---: | ---: |
+| 完整证据 | 12 | 8 | 10 | 10 |
+| 计划关闭图谱事实 | 1 | 8 | 6 | 6 |
+| 只保留图谱事实 | 12 | 0 | 5 | 5 |
+| 计划关闭全部证据 | 1 | 0 | 1 | 1 |
 
-- `verify_results.py` 通过，85 项单元测试全部通过。
-- 本地 `/api/health`、`/api/status`、离线 `/api/search?q=robotics` 和 UTF-8 RAG 请求通过。
-- 实时 Acemap 查询在当前环境返回 HTTP 502，服务按设计返回不可用状态；这属于外部服务不可用，不影响离线快照。
-- README 已记录实时检索、可选 DeepSeek、研究画像和阶段一至五；`docs/online_and_data_pipeline.md` 仍需补充 `live=1`、`focus` 和可视化画像控件说明。
-## 复现实验命令
+当前 `max_facts=0` 仍残留一条事实，因此第二行并非纯论文配置，第四行也不是真正的零证据配置，不能据此宣称这两项消融已经完成。
+
+另一组实验让生成器返回上下文之外的引用，系统识别后进入 `extractive_fallback`，保留 10 条有效引用。该机制检查引用是否属于输入证据；陈述数量和 `grounded=true` 都不代表答案正确率，也不是 DeepSeek 生成质量或 LLM-as-a-Judge 评测。
+
+## 6. 阶段五：历史画像权重
+
+实验用一条明确授权的合成论文历史，在 40 篇候选中观察同一目标论文的名次。
+
+| 权重 $\alpha$ | 目标论文名次 |
+| --- | ---: |
+| 0 | 13 |
+| 0.2 | 13 |
+| 0.5 | 12 |
+| 1.0 | 3 |
+
+默认权重 0.2 未改变本例目标名次；提高权重后，画像分数能够改变顺序。$\alpha=1$ 完全依赖画像，可能产生同分，不能据此认定它是最佳参数。
+
+这组敏感性实验未评估真实用户满意度或网页职业兴趣规则。`results/profile.json` 和 `results/personalized.json` 是未授权、空历史的协议示例，不是本实验的有效画像输入。
+
+## 7. 复现入口
+
+在 `Acemap` 根目录执行。阶段一只读取仓库文件，无需联网；阶段二需要两个本地索引和相应论文缓存。以下输出使用临时目录：
 
 ```powershell
 # 阶段一
@@ -57,18 +115,34 @@ python .\acemap_search.py search --queries .\config\evaluation_queries.txt `
   --index .\data\conceptnet_clean.sqlite --cache-only `
   --output $env:TEMP\scholarlink-ablation\stage2_clean.json
 
-# 阶段三
-python .\acemap_search.py graph-analyze --edges <snapshot.json> `
-  --seeds robotics "artificial intelligence" --algorithm pagerank
+# 阶段三：将路径替换为报告中 edge_snapshot 对应的本地快照
+python .\acemap_search.py graph-analyze --edges .\path\snapshot.json `
+  --seeds robotics "artificial intelligence" --algorithm pagerank `
+  --output $env:TEMP\scholarlink-ablation\pagerank.json
 
 # 阶段四
 python .\acemap_search.py rag --query robotics `
-  --results .\results\dynamic_queries_v3.json
+  --results .\results\dynamic_queries_v3.json --max-facts 12 --max-papers 8 `
+  --output $env:TEMP\scholarlink-ablation\rag_full.json
 
 # 阶段五：需要一份用户明确授权的 history.json
-python .\acemap_search.py profile --history .\config\history.json --consent
+python .\acemap_search.py profile --history .\config\history.json --consent `
+  --reference-year 2025 --output $env:TEMP\scholarlink-ablation\profile.json
 python .\acemap_search.py personalize --results .\results\dynamic_queries_v3.json `
-  --history .\config\history.json --consent --alpha 0.2
+  --history .\config\history.json --consent --alpha 0.2 `
+  --reference-year 2025 --output $env:TEMP\scholarlink-ablation\personalized.json
 ```
 
-阶段二的完整比较应先确保两个图版本所需的 Acemap 扩展词响应都在同一缓存中；本次报告对缺少响应的查询标记为 `partial` 并剔除后再计算共同子集指标。
+阶段二的两条命令只生成搜索结果。还需取共同成功的查询子集，对齐查询、qrels 和结果后计算指标；不能将含 `partial` 的全量结果当作表中 39 条查询的比较。
+
+阶段三逐个切换六种 `--algorithm`；Meta-path 同时指定 `--relations /r/IsA /r/RelatedTo`。阶段四分别使用 `(max-facts, max-papers)=(12,8)、(0,8)、(12,0)、(0,0)`，检查实际上下文，非法引用回退则需通过 [rag.generate](../src/rag.py) 注入生成器。阶段五准备与原实验一致的授权历史，分别设置 `--alpha 0`、`0.2`、`0.5`、`1`，结果写入不同文件。
+
+仓库没有一条命令自动重建完整的 `ablation_report.json`；以上是各模块的复现入口。阶段三依赖原快照，阶段五依赖原合成历史，缺少输入时不能保证重现历史表格。
+
+[build_qrels.py](../scripts/build_qrels.py) 生成规则辅助标注草稿，[evaluation_candidates.py](../scripts/evaluation_candidates.py) 导出人工复核候选，两者不能替代人工标注。[generate_paper_figures.py](../paper/generate_paper_figures.py) 从冻结消融 JSON 绘图，依赖 Matplotlib 和 NumPy。
+
+## 8. 验证范围
+
+代码清理后，40 条查询的排序器评估已重新运行，指标与冻结报告一致；服务启动、离线搜索和页面资源加载检查通过。原实验还记录过 85 项单元测试、离线回放、状态接口和 UTF-8 RAG 请求通过，但测试套件与独立回放入口现已移除。
+
+历史实验中实时 Acemap 曾返回 HTTP 502，这只是当次环境记录，不代表服务当前状态。完整在线链路、DeepSeek 回答质量、页面画像效果和真实用户收益仍需分别验证。

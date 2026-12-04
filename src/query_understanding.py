@@ -3,7 +3,7 @@
 The module is pure: it never reads caches, performs network calls, writes files,
 or observes wall-clock time.  Version ``qu-v1`` is frozen by the phase-one
 implementation; changing the rules requires a new version and new replay
-fixtures.  See docs/interface_protocol.md §4.9.
+fixtures.  See docs/extensions.md section 1.
 """
 
 from __future__ import annotations

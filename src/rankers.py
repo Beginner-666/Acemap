@@ -36,7 +36,7 @@ ZERO_COMPONENTS = {
 
 
 class Ranker(Protocol):
-    """Pure ranking component; see docs/interface_protocol.md §5."""
+    """Pure ranking component; see docs/extensions.md section 1."""
 
     name: str
     version: str

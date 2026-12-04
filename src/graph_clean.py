@@ -5,7 +5,7 @@ still reads ``data/conceptnet_en.sqlite``; callers opt in explicitly by passing
 ``--index data/conceptnet_clean.sqlite``.  Raw assertions and the raw index are
 never modified.
 
-See ``docs/interface_protocol.md`` §6.3 and §7.5.
+See ``docs/extensions.md`` section 2.
 """
 
 from __future__ import annotations

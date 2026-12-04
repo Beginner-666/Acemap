@@ -1,7 +1,7 @@
 """Strict loading and validation of ranking configuration.
 
 The running search path does not consume this yet; M1 resolves a ranker config
-and embeds it in v3 output.  See docs/interface_protocol.md §4.2.
+and embeds it in v3 output.  See docs/extensions.md section 1.
 """
 
 from __future__ import annotations

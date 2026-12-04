@@ -6,7 +6,7 @@ Phase-one multi-hop is deliberately a separate command and output schema
 the interface contract.  This module never runs unless the user invokes the
 ``multihop`` command, and it never modifies the input document.
 
-See docs/interface_protocol.md §4.10.
+See docs/extensions.md section 1.
 """
 
 from __future__ import annotations

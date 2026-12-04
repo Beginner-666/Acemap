@@ -1,7 +1,6 @@
 """Single urllib surface for every network client.
 
-Keeping the symbols in one module lets verification and tests forbid all
-outbound traffic by patching ``src.net.urlopen`` once.
+Network clients share the same request and error types through this module.
 """
 
 from urllib.error import HTTPError, URLError

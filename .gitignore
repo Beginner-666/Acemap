@@ -27,7 +27,6 @@ config/api.local.json
 Thumbs.db
 
 # Temporary files and ad-hoc search outputs
-/tests/work_*/
 /tmp*/
 /results/new_search.json
 /results/search_results.json

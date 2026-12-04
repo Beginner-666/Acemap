@@ -1,7 +1,7 @@
 """Frozen interface version identifiers and canonical hashing helpers.
 
 These constants are the single source of truth for the version namespaces
-described in ``docs/interface_protocol.md``.  Do not reuse one version number
+described in ``docs/base_implementation.md``.  Do not reuse one version number
 for another namespace.
 """
 

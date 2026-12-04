@@ -1,7 +1,7 @@
 """Graph index reader, identifiers, and validation shared by client code.
 
 The provider and the M2 cleaning work must agree on this contract.  See
-``docs/interface_protocol.md`` §6–§7.
+``docs/base_implementation.md`` section 5.
 """
 
 from __future__ import annotations
